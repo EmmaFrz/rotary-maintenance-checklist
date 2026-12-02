@@ -108,7 +108,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Middleware: sin sesión, las páginas van a `/login?next=…` y las APIs responden `401`. Excepciones: login y cron.
   - Helper en el cliente: ante un `401`, redirige al login con `next`.
   - Hecho cuando: un E2E comprueba la redirección y un test comprueba el `401` en cada API.
-- [ ] **T2.5 Layout con sesión** · depende de: T2.4 · SPEC §4.1, §16.1, §16.3
+- [x] **T2.5 Layout con sesión** · depende de: T2.4 · SPEC §4.1, §16.1, §16.3
   - Barra superior con las pestañas Dashboard y New Report y el botón Log out.
   - Banner sin conexión y un hook reutilizable `useOnline()`.
   - Cabeceras de seguridad de §16.3.
