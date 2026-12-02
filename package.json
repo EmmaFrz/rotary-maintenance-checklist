@@ -12,9 +12,12 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "user:set": "tsx scripts/set-user.ts",
+    "form-number:set": "tsx scripts/set-form-number.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.0",
     "pg": "^8.23.1",
