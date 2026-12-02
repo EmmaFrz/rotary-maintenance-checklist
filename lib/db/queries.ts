@@ -1,13 +1,21 @@
-import { and, desc, eq, gte, max, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lt, max, sql } from "drizzle-orm";
 import { RETENTION_DAYS } from "@/lib/business-rules";
 import { db } from "./client";
 import { reports, users, type NewReport } from "./schema";
 
+const retentionCutoff = sql`now() - make_interval(days => ${RETENTION_DAYS})`;
+
 /** Reports older than RETENTION_DAYS are never shown, even if the purge did not run (SPEC 12). */
-const withinRetention = gte(
-  reports.createdAt,
-  sql`now() - make_interval(days => ${RETENTION_DAYS})`,
-);
+const withinRetention = gte(reports.createdAt, retentionCutoff);
+
+/** Deletes whole reports (data, signatures, PDF) older than RETENTION_DAYS. */
+export async function purgeExpiredReports(): Promise<number> {
+  const deleted = await db
+    .delete(reports)
+    .where(lt(reports.createdAt, retentionCutoff))
+    .returning({ id: reports.id });
+  return deleted.length;
+}
 
 /** Columns of the Dashboard list: no signatures and no PDF (SPEC 14). */
 const listColumns = {
