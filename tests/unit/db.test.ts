@@ -47,11 +47,17 @@ describe("database schema", () => {
   });
 
   it("rejects an unknown email_status", async () => {
-    await expect(
-      db.execute(sql`INSERT INTO reports (submission_id, form_number, form_data, customer_email,
+    const error = await db
+      .execute(
+        sql`INSERT INTO reports (submission_id, form_number, form_data, customer_email,
         inspector_signature, customer_signature, pdf, email_status, created_by)
-        SELECT gen_random_uuid(), 999999, '{}', 'x@example.com', '\x00', '\x00', '\x00', 'bogus', id
-        FROM users LIMIT 1`),
-    ).rejects.toThrow();
+        SELECT gen_random_uuid(), 999999, '{}', 'x@example.com', decode('00', 'hex'),
+          decode('00', 'hex'), decode('00', 'hex'), 'bogus', id
+        FROM users LIMIT 1`,
+      )
+      .catch((e: Error) => e);
+    expect((error as Error & { cause: { constraint: string } }).cause.constraint).toBe(
+      "reports_email_status_check",
+    );
   });
 });

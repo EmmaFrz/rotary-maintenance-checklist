@@ -80,7 +80,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Primera migración y el script `npm run db:migrate`.
   - `lib/db/client.ts` funciona tanto con el Postgres local como con Neon.
   - Hecho cuando: la migración crea todo en una base vacía y un test inserta y lee un reporte.
-- [ ] **T1.5 Scripts de operación** · depende de: T1.4 · SPEC §3.2, §9, §15.4
+- [x] **T1.5 Scripts de operación** · depende de: T1.4 · SPEC §3.2, §9, §15.4
   - `user:set` crea el usuario o lo actualiza, con la contraseña en bcrypt de costo 12.
   - `form-number:set <n>` hace que el próximo reporte reciba el número `n`.
   - Hecho cuando: los dos funcionan en local y están documentados en el README.
