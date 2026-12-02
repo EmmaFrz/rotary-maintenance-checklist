@@ -190,7 +190,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [x] **T6.1 API de lectura** · depende de: T1.4, T2.4 · SPEC §12, §14
   - `GET /api/reports` (sin firmas ni PDF) y `GET /api/reports/[id]` (con firmas), solo de los últimos 90 días.
   - Hecho cuando: hay tests de la lista, el detalle, el 404 y la exclusión de los reportes viejos.
-- [ ] **T6.2 Tabla y filtros** · depende de: T6.1, T2.5 · SPEC §4.3
+- [x] **T6.2 Tabla y filtros** · depende de: T6.1, T2.5 · SPEC §4.3
   - Columnas, orden, búsqueda y filtros de fecha y estado, todo en el navegador.
   - Estados de carga, vacío y error, y el aviso de 90 días.
   - Sin scroll horizontal de la página en una tablet en vertical.

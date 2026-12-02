@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateUS, todayISO } from "@/lib/dates";
+import { formatDateTimeUS, formatDateUS, todayISO } from "@/lib/dates";
 
 describe("dates", () => {
   it("uses the America/New_York date, not UTC", () => {
@@ -10,5 +10,11 @@ describe("dates", () => {
 
   it("formats as MM/DD/YYYY", () => {
     expect(formatDateUS("2026-01-05")).toBe("01/05/2026");
+  });
+});
+
+describe("formatDateTimeUS", () => {
+  it("shows New York local time as MM/DD/YYYY", () => {
+    expect(formatDateTimeUS("2026-12-03T03:05:00Z")).toBe("12/02/2026, 10:05 PM");
   });
 });
