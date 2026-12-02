@@ -116,7 +116,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 3 — Formulario New Report (Pista B)
 
-- [ ] **T3.1 Paso 1: formulario** · depende de: T1.6 · SPEC §4.4, §6, §16.1
+- [x] **T3.1 Paso 1: formulario** · depende de: T1.6 · SPEC §4.4, §6, §16.1
   - Se construye a partir de `form-schema.ts`, por secciones y en el orden del papel.
   - La fecha muestra por defecto el día de hoy en `America/New_York`.
   - Teclado adecuado en cada campo, `maxLength`, letra de 16 px o más y elementos táctiles de 44 px o más.
