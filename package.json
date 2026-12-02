@@ -19,6 +19,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
+    "jose": "^6.2.19",
     "next": "16.5.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
