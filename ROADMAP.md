@@ -126,7 +126,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [x] **T3.2 Alertas CHANGE** · depende de: T3.1 · SPEC §7
   - Etiqueta roja en vivo cuando el valor supera el límite. No impide enviar.
   - Hecho cuando: hay tests con 25, 25.01 y el límite del separador.
-- [ ] **T3.3 Paso 2: correo del cliente** · depende de: T3.1 · SPEC §4.4
+- [x] **T3.3 Paso 2: correo del cliente** · depende de: T3.1 · SPEC §4.4
   - Campo de correo con validación, texto de ayuda y botones Back y Continue.
   - Hecho cuando: hay tests con un correo válido y uno inválido.
 - [ ] **T3.4 Componente SignaturePad** · depende de: T1.1 · SPEC §8
