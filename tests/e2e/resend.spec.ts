@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { downloadAttachment, waitForMessagesTo } from "../fixtures/mailpit";
 import { logIn } from "./fixtures";
-import { createReport, markFailed } from "./seed";
+import { createReport, markFailed, closeDevDb } from "./seed";
+
+test.afterAll(closeDevDb);
 
 test.beforeEach(async ({ page }) => {
   await logIn(page);
@@ -16,6 +18,7 @@ test("Resend from the table asks for confirmation and sends the same PDF again",
   const [first] = await waitForMessagesTo(report.customerEmail);
 
   await page.reload();
+  await expect(page.locator("tbody tr").first()).toBeVisible(); // hydrated
   await page.getByLabel("Search").fill(token);
   const row = page.locator(`tr[data-report="${report.formNumber}"]`);
   await expect(row).toContainText("Failed");

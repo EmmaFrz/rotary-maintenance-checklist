@@ -24,6 +24,7 @@ test("draws with the mouse and Clear empties it", async ({ page }) => {
 test("draws with touch and the page does not scroll", async ({ page }) => {
   const canvas = page.locator("canvas").nth(1);
   await expect(canvas).toHaveCSS("touch-action", "none");
+  await canvas.scrollIntoViewIfNeeded();
   const scrollBefore = await page.evaluate(() => window.scrollY);
   await drawWithTouch(canvas);
   await expect(canvas).toHaveAttribute("data-empty", "false");

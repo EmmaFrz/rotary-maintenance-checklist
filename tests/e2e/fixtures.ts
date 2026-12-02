@@ -3,6 +3,8 @@ import { FORM_FIELDS } from "@/lib/form-schema";
 
 export const E2E_USERNAME = "e2e";
 export const E2E_PASSWORD = "e2e-password";
+/** A second user only for the lockout test, so the main user is never locked. */
+export const E2E_LOCK_USERNAME = "e2e-lock";
 
 export async function logIn(page: Page, next = "/") {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
@@ -55,9 +57,10 @@ export async function drawWithMouse(page: Page, canvas: Locator) {
   await page.mouse.up();
 }
 
-/** Draws with synthetic touch pointer events, as a finger on a tablet would. */
-export async function drawWithTouch(canvas: Locator) {
-  await canvas.evaluate((c: HTMLCanvasElement) => {
+/** Draws with synthetic pointer events, as a finger (touch) or a stylus (pen) would. */
+export async function drawWithTouch(canvas: Locator, pointerType: "touch" | "pen" = "touch") {
+  await canvas.scrollIntoViewIfNeeded();
+  await canvas.evaluate((c: HTMLCanvasElement, pointerType: string) => {
     const r = c.getBoundingClientRect();
     const fire = (target: EventTarget, type: string, x: number, y: number, buttons: number) =>
       target.dispatchEvent(
@@ -65,7 +68,7 @@ export async function drawWithTouch(canvas: Locator) {
           bubbles: true,
           cancelable: true,
           pointerId: 7,
-          pointerType: "touch",
+          pointerType,
           isPrimary: true,
           buttons,
           pressure: buttons ? 0.5 : 0,
@@ -76,5 +79,5 @@ export async function drawWithTouch(canvas: Locator) {
     fire(c, "pointerdown", 20, 20, 1);
     for (let i = 1; i <= 10; i++) fire(c, "pointermove", 20 + i * 15, 20 + i * 6, 1);
     fire(c, "pointerup", 170, 80, 0);
-  });
+  }, pointerType);
 }

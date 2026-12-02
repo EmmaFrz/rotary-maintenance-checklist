@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { logIn } from "./fixtures";
-import { createReport, markFailed } from "./seed";
+import { createReport, markFailed, closeDevDb } from "./seed";
+
+test.afterAll(closeDevDb);
 
 test.beforeEach(async ({ page }) => {
   await logIn(page);
@@ -14,6 +16,7 @@ test("opens a report from the Dashboard and shows its data read-only", async ({ 
     oilFilterPressDrop: "30",
   });
   await page.reload();
+  await expect(page.locator("tbody tr").first()).toBeVisible(); // hydrated
   await page.getByLabel("Search").fill(token);
   await page
     .locator(`tr[data-report="${report.formNumber}"]`)

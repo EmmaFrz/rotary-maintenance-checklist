@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { logIn } from "./fixtures";
-import { createReport, markFailed } from "./seed";
+import { createReport, markFailed, closeDevDb } from "./seed";
+
+test.afterAll(closeDevDb);
 
 test.beforeEach(async ({ page }) => {
   await logIn(page);
