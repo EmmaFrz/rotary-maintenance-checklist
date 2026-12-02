@@ -1,3 +1,7 @@
+import { NewReport } from "@/components/NewReport";
+
+export const metadata = { title: "New Report · Maintenance Checklist" };
+
 export default function NewReportPage() {
-  return <h1 className="text-2xl font-semibold">New Report</h1>;
+  return <NewReport />;
 }
