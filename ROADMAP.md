@@ -216,7 +216,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [x] **T8.1 E2E completo** · depende de: Fases 2–7 · SPEC §17
   - Playwright con viewports de iPad y de tablet Android, con un test por cada criterio de aceptación que se pueda automatizar.
   - Hecho cuando: todos pasan.
-- [ ] **T8.2 Revisión de seguridad** · depende de: Fases 2–7 · SPEC §16.3
+- [x] **T8.2 Revisión de seguridad** · depende de: Fases 2–7 · SPEC §16.3
   - Repasar la lista de §16.3 y correr `npm audit`.
   - Hecho cuando: todo se cumple o queda anotado como riesgo aceptado.
 - [ ] **T8.3 Despliegue a producción** · depende de: H0.1, H0.2, T8.1 · SPEC §18
