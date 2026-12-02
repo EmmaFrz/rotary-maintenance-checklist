@@ -179,7 +179,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `POST /api/reports`: valida, evita duplicados con `submissionId`, toma el número de la secuencia, genera el PDF, guarda, envía y actualiza el estado.
   - Runtime Node, `maxDuration` de 30 s o más y cuerpo de hasta 2 MB.
   - Hecho cuando: hay tests de envío correcto, datos inválidos (400), doble envío (un solo reporte) y SMTP caído (queda `failed`).
-- [ ] **T5.3 Conectar el formulario con el API** · depende de: T3.5, T3.6, T3.7, T5.2
+- [x] **T5.3 Conectar el formulario con el API** · depende de: T3.5, T3.6, T3.7, T5.2
   - Submit & Send llama al API y maneja los errores y los tres resultados.
   - Ante un 401, manda al login y luego vuelve al reporte.
   - Borra el guardado local cuando el servidor confirma.

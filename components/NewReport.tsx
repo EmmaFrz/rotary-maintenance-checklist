@@ -84,6 +84,8 @@ async function sendReport(draft: Draft): Promise<SubmitResult> {
     });
     if (!res.ok) return { kind: "notSaved" };
     const body = (await res.json()) as { formNumber: number; emailStatus: string };
+    // The server has the report (even if the email failed): the device copy is no longer needed.
+    clearDraft();
     return body.emailStatus === "sent"
       ? { kind: "sent", formNumber: body.formNumber, customerEmail: draft.customerEmail }
       : { kind: "emailFailed", formNumber: body.formNumber };
