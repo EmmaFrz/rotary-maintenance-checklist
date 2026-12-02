@@ -1,22 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EmailStep } from "@/components/EmailStep";
 import { FormStep } from "@/components/FormStep";
 import { ReviewStep } from "@/components/ReviewStep";
-import { todayISO } from "@/lib/dates";
-import { useIsClient } from "@/lib/hooks/use-is-client";
-import { FORM_FIELDS, type FormData } from "@/lib/form-schema";
-
-export type Step = 1 | 2 | 3;
+import {
+  clearDraft,
+  loadDraft,
+  newDraft,
+  saveDraft,
+  type Draft,
+  type Step,
+} from "@/lib/draft/draft";
 
 const STEPS = ["Form", "Customer Email", "Review & Sign"] as const;
-
-export function emptyFormData(): FormData {
-  const data = Object.fromEntries(FORM_FIELDS.map((f) => [f.id, ""])) as FormData;
-  data.inspectionDate = todayISO();
-  return data;
-}
 
 function StepIndicator({ step }: { step: Step }) {
   return (
@@ -35,47 +32,111 @@ function StepIndicator({ step }: { step: Step }) {
   );
 }
 
-export function NewReport() {
-  // Rendered only in the browser: "today" comes from the device clock.
-  const isClient = useIsClient();
-  const [step, setStep] = useState<Step>(1);
-  const [formData, setFormData] = useState<FormData>(emptyFormData);
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [inspectorSignature, setInspectorSignature] = useState<string | null>(null);
-  const [customerSignature, setCustomerSignature] = useState<string | null>(null);
+function ResumeDialog({
+  onContinue,
+  onDiscard,
+}: {
+  onContinue: () => void;
+  onDiscard: () => void;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-title"
+      className="mx-auto max-w-md rounded-lg border border-gray-300 bg-white p-6 shadow"
+    >
+      <h2 id="resume-title" className="mb-4 text-lg font-semibold">
+        Continue the report in progress?
+      </h2>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onDiscard} className="btn-secondary">
+          Discard
+        </button>
+        <button type="button" onClick={onContinue} className="btn-primary">
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
 
-  function goTo(next: Step) {
-    setStep(next);
-    window.scrollTo({ top: 0 });
+type State =
+  | { phase: "loading" }
+  | { phase: "resume"; saved: Draft }
+  | { phase: "editing"; draft: Draft; dirty: boolean };
+
+export function NewReport() {
+  const [state, setState] = useState<State>({ phase: "loading" });
+
+  // Runs in the browser only: reads the saved draft and "today" from the device.
+  useEffect(() => {
+    const saved = loadDraft();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setState(
+      saved ? { phase: "resume", saved } : { phase: "editing", draft: newDraft(), dirty: false },
+    );
+  }, []);
+
+  // Save on every change, but not a report the user has not touched yet.
+  useEffect(() => {
+    if (state.phase === "editing" && state.dirty) saveDraft(state.draft);
+  }, [state]);
+
+  if (state.phase === "loading") return <p className="text-gray-600">Loading…</p>;
+
+  if (state.phase === "resume") {
+    return (
+      <ResumeDialog
+        onContinue={() => setState({ phase: "editing", draft: state.saved, dirty: true })}
+        onDiscard={() => {
+          clearDraft();
+          setState({ phase: "editing", draft: newDraft(), dirty: false });
+        }}
+      />
+    );
   }
 
-  if (!isClient) return <p className="text-gray-600">Loading…</p>;
+  const { draft } = state;
+  const update = (changes: Partial<Draft>) =>
+    setState((s) =>
+      s.phase === "editing" ? { ...s, draft: { ...s.draft, ...changes }, dirty: true } : s,
+    );
+  const goTo = (step: Step) => {
+    update({ step });
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <div>
       <h1 className="mb-2 text-2xl font-semibold">New Report</h1>
-      <StepIndicator step={step} />
-      {step === 1 && <FormStep data={formData} onChange={setFormData} onContinue={() => goTo(2)} />}
-      {step === 2 && (
+      <StepIndicator step={draft.step} />
+      {draft.step === 1 && (
+        <FormStep
+          data={draft.formData}
+          onChange={(formData) => update({ formData })}
+          onContinue={() => goTo(2)}
+        />
+      )}
+      {draft.step === 2 && (
         <EmailStep
-          email={customerEmail}
-          onChange={setCustomerEmail}
+          email={draft.customerEmail}
+          onChange={(customerEmail) => update({ customerEmail })}
           onBack={() => goTo(1)}
           onContinue={() => goTo(3)}
         />
       )}
-      {step === 3 && (
+      {draft.step === 3 && (
         <ReviewStep
-          formData={formData}
-          customerEmail={customerEmail}
-          inspectorSignature={inspectorSignature}
-          customerSignature={customerSignature}
-          onInspectorSignature={setInspectorSignature}
-          onCustomerSignature={setCustomerSignature}
+          formData={draft.formData}
+          customerEmail={draft.customerEmail}
+          inspectorSignature={draft.inspectorSignature}
+          customerSignature={draft.customerSignature}
+          onInspectorSignature={(inspectorSignature) => update({ inspectorSignature })}
+          onCustomerSignature={(customerSignature) => update({ customerSignature })}
           onEdit={() => {
-            setInspectorSignature(null);
-            setCustomerSignature(null);
-            goTo(1);
+            update({ step: 1, inspectorSignature: null, customerSignature: null });
+            window.scrollTo({ top: 0 });
           }}
           onSubmit={() => {}}
           sending={false}

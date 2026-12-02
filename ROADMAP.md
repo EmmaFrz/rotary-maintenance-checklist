@@ -139,7 +139,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Submit & Send solo se habilita con las dos firmas y con conexión.
   - "Edit report" vuelve al paso 1 y borra las firmas tras confirmar.
   - Hecho cuando: un E2E comprueba cuándo se habilita el botón y que las firmas se borren.
-- [ ] **T3.6 Guardado local del reporte en curso** · depende de: T3.1 · SPEC §5.6, §5.7
+- [x] **T3.6 Guardado local del reporte en curso** · depende de: T3.1 · SPEC §5.6, §5.7
   - Guarda en `localStorage` (`rotary-draft-v1`) el paso, los datos, el correo, las firmas y el `submissionId`.
   - Al abrir New Report, pregunta Continue / Discard. El guardado se borra cuando el servidor confirma que recibió el reporte.
   - Hecho cuando: un E2E recarga la página a mitad del reporte y lo recupera.
