@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OIL_FILTER_LIMIT_PSI, SEPARATOR_LIMIT_PSI } from "@/lib/business-rules";
 
 // The ONLY place where the form fields are defined (SPEC 6). The form, validation,
 // detail page, search and PDF are all derived from FORM_FIELDS.
@@ -27,6 +28,8 @@ export interface FieldDef {
   max?: number;
   /** Disable autocorrect and auto-capitalization (e.g. serial numbers). */
   noAutocorrect?: boolean;
+  /** Pressure alert (SPEC 7): "CHANGE" when the value is greater than `limit`. */
+  changeAlert?: { limit: number; part: string };
 }
 
 // prettier-ignore
@@ -41,8 +44,8 @@ export const FORM_FIELDS = [
   { id: "pressOffLine", label: "Press (Off Line)", section: "General Inspections", type: "text", max: 10 },
   { id: "pressOnLine", label: "Press (On Line)", section: "General Inspections", type: "text", max: 10 },
   { id: "airendDischargeTemp", label: "Airend Discharge Temperature", section: "General Inspections", type: "text", max: 20 },
-  { id: "oilFilterPressDrop", label: "Oil Filter Press Drop (PSI)", section: "General Inspections", type: "number" },
-  { id: "separatorPressDrop", label: "Separator Press Drop (PSI)", section: "General Inspections", type: "number" },
+  { id: "oilFilterPressDrop", label: "Oil Filter Press Drop (PSI)", section: "General Inspections", type: "number", changeAlert: { limit: OIL_FILTER_LIMIT_PSI, part: "filter" } },
+  { id: "separatorPressDrop", label: "Separator Press Drop (PSI)", section: "General Inspections", type: "number", changeAlert: { limit: SEPARATOR_LIMIT_PSI, part: "separator" } },
   { id: "inletAirFilter", label: "Inlet Air Filter", section: "General Inspections", type: "text", max: 20 },
   { id: "coolantLevel", label: "Coolant Level", section: "General Inspections", type: "text", max: 20 },
   { id: "cleanScavengeOrificeScreen", label: "Clean Scavenge Orifice & Screen", section: "General Inspections", type: "text", max: 20 },
@@ -138,5 +141,12 @@ export const submitReportSchema = z.object({
   inspectorSignature: signatureSchema,
   customerSignature: signatureSchema,
 });
+
+/** True when the field has a pressure alert and the value is greater than its limit. */
+export function needsChange(field: FieldDef, value: string): boolean {
+  if (!field.changeAlert) return false;
+  const n = Number(value.trim());
+  return value.trim() !== "" && Number.isFinite(n) && n > field.changeAlert.limit;
+}
 
 export type SubmitReportInput = z.infer<typeof submitReportSchema>;

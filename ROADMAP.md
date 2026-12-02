@@ -123,7 +123,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Dos columnas en horizontal y una en vertical.
   - "Continue" valida, marca los errores y baja hasta el primero.
   - Hecho cuando: un E2E valida los campos obligatorios en viewport de iPad y de Android.
-- [ ] **T3.2 Alertas CHANGE** · depende de: T3.1 · SPEC §7
+- [x] **T3.2 Alertas CHANGE** · depende de: T3.1 · SPEC §7
   - Etiqueta roja en vivo cuando el valor supera el límite. No impide enviar.
   - Hecho cuando: hay tests con 25, 25.01 y el límite del separador.
 - [ ] **T3.3 Paso 2: correo del cliente** · depende de: T3.1 · SPEC §4.4
