@@ -66,7 +66,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Las carpetas de SPEC §15.2 creadas.
   - Scripts `dev`, `lint`, `typecheck`, `test` y `test:e2e`.
   - Hecho cuando: `npm run dev` levanta y `lint`, `typecheck` y `test` pasan.
-- [ ] **T1.2 Variables de entorno y reglas de negocio** · depende de: T1.1 · SPEC §15.3
+- [x] **T1.2 Variables de entorno y reglas de negocio** · depende de: T1.1 · SPEC §15.3
   - `lib/env.ts` valida con zod todas las variables al arrancar y da un error claro si falta alguna.
   - `lib/business-rules.ts` tiene todas las constantes de §15.3: límites, retención, sesión, zona horaria y textos de la empresa.
   - `.env.example` completo.
