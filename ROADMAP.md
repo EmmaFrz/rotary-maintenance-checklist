@@ -84,7 +84,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `user:set` crea el usuario o lo actualiza, con la contraseña en bcrypt de costo 12.
   - `form-number:set <n>` hace que el próximo reporte reciba el número `n`.
   - Hecho cuando: los dos funcionan en local y están documentados en el README.
-- [ ] **T1.6 Definición única de campos** · depende de: T1.1 · SPEC §6
+- [x] **T1.6 Definición única de campos** · depende de: T1.1 · SPEC §6
   - `lib/form-schema.ts` define los 29 campos con id, etiqueta, sección, tipo, máximo y orden, y deriva de esa lista el schema de zod.
   - También hay schemas de zod para `customerEmail`, para las firmas (data URL PNG de 500 KB o menos) y para el cuerpo completo de `POST /api/reports`.
   - Hecho cuando: hay tests de obligatorios, máximos, números (0–999.99, 2 decimales), fecha y correo.
