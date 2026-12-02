@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { EmailStep } from "@/components/EmailStep";
 import { FormStep } from "@/components/FormStep";
+import { ResultScreen, type SubmitResult } from "@/components/ResultScreen";
 import { ReviewStep } from "@/components/ReviewStep";
+import { apiFetch } from "@/lib/api-client";
 import {
   clearDraft,
   loadDraft,
@@ -64,7 +66,31 @@ function ResumeDialog({
 type State =
   | { phase: "loading" }
   | { phase: "resume"; saved: Draft }
-  | { phase: "editing"; draft: Draft; dirty: boolean };
+  | { phase: "editing"; draft: Draft; dirty: boolean; sending?: boolean }
+  | { phase: "result"; draft: Draft; result: SubmitResult; sending?: boolean };
+
+async function sendReport(draft: Draft): Promise<SubmitResult> {
+  try {
+    const res = await apiFetch("/api/reports", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        submissionId: draft.submissionId,
+        formData: draft.formData,
+        customerEmail: draft.customerEmail,
+        inspectorSignature: draft.inspectorSignature,
+        customerSignature: draft.customerSignature,
+      }),
+    });
+    if (!res.ok) return { kind: "notSaved" };
+    const body = (await res.json()) as { formNumber: number; emailStatus: string };
+    return body.emailStatus === "sent"
+      ? { kind: "sent", formNumber: body.formNumber, customerEmail: draft.customerEmail }
+      : { kind: "emailFailed", formNumber: body.formNumber };
+  } catch {
+    return { kind: "notSaved" };
+  }
+}
 
 export function NewReport() {
   const [state, setState] = useState<State>({ phase: "loading" });
@@ -94,6 +120,30 @@ export function NewReport() {
           setState({ phase: "editing", draft: newDraft(), dirty: false });
         }}
       />
+    );
+  }
+
+  async function submit(draft: Draft) {
+    setState((s) => (s.phase === "editing" || s.phase === "result" ? { ...s, sending: true } : s));
+    const result = await sendReport(draft);
+    setState({ phase: "result", draft, result });
+    window.scrollTo({ top: 0 });
+  }
+
+  if (state.phase === "result") {
+    return (
+      <div>
+        <h1 className="mb-4 text-2xl font-semibold">New Report</h1>
+        <ResultScreen
+          result={state.result}
+          retrying={!!state.sending}
+          onTryAgain={() => submit(state.draft)}
+          onNewReport={() => {
+            clearDraft();
+            setState({ phase: "editing", draft: newDraft(), dirty: false });
+          }}
+        />
+      </div>
     );
   }
 
@@ -138,8 +188,8 @@ export function NewReport() {
             update({ step: 1, inspectorSignature: null, customerSignature: null });
             window.scrollTo({ top: 0 });
           }}
-          onSubmit={() => {}}
-          sending={false}
+          onSubmit={() => submit(draft)}
+          sending={!!state.sending}
         />
       )}
     </div>
