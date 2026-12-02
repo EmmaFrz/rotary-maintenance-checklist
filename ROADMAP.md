@@ -195,7 +195,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Estados de carga, vacío y error, y el aviso de 90 días.
   - Sin scroll horizontal de la página en una tablet en vertical.
   - Hecho cuando: un E2E filtra por texto, fecha y estado.
-- [ ] **T6.3 Detalle** · depende de: T6.1 · SPEC §4.5
+- [x] **T6.3 Detalle** · depende de: T6.1 · SPEC §4.5
   - Todos los campos en solo lectura, las firmas y los datos de envío.
   - Hecho cuando: un E2E abre un reporte y comprueba sus datos.
 - [ ] **T6.4 Descargar PDF** · depende de: T6.1 · SPEC §10.1, §14
