@@ -19,3 +19,7 @@ export const COMPANY_CITY = "Boca Raton, FL";
 export const COMPANY_PHONE = "305-776-8556";
 export const PDF_FOOTER =
   "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 305-776-8556";
+
+// PDF (SPEC 10)
+export const PDF_VALUE_COLOR = "#1F3A93"; // PROVISIONAL: values in dark blue, like handwriting
+export const PDF_NUMBER_COLOR = "#C00000"; // form number in red, as on paper

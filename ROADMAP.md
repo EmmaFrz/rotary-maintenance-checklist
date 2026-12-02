@@ -149,7 +149,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 4 — PDF (Pista C)
 
-- [ ] **T4.1 Maqueta del PDF** · depende de: T1.6 · SPEC §10.1, §10.2
+- [x] **T4.1 Maqueta del PDF** · depende de: T1.6 · SPEC §10.1, §10.2
   - `lib/pdf/` dibuja el formulario completo en tamaño Letter con pdf-lib + fontkit y una fuente TTF incrustada.
   - Incluye los textos fijos, las líneas, los recuadros, el número en rojo y el espacio del logo.
   - `npm run pdf:sample` genera `tmp/sample.pdf`.
