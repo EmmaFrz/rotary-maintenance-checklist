@@ -11,3 +11,15 @@ export function formatDateUS(iso: string): string {
   const [y, m, d] = iso.split("-");
   return `${m}/${d}/${y}`;
 }
+
+/** Timestamp → "MM/DD/YYYY, h:mm AM" in the app timezone. */
+export function formatDateTimeUS(value: string | Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TIMEZONE,
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
