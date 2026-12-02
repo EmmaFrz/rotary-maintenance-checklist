@@ -100,7 +100,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Tras 5 fallos, bloqueo de 15 min (`429`), siempre con mensaje genérico.
   - Comprobación del header `Origin` en los POST.
   - Hecho cuando: hay tests de login correcto, incorrecto, bloqueo y desbloqueo.
-- [ ] **T2.3 Página de login** · depende de: T2.2 · SPEC §4.2
+- [x] **T2.3 Página de login** · depende de: T2.2 · SPEC §4.2
   - Formulario con Username y Password, errores y estado de carga.
   - Con sesión activa, va directo al Dashboard. Respeta `?next=`.
   - Hecho cuando: hay E2E de login correcto e incorrecto.
