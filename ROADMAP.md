@@ -166,7 +166,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 5 — Envío
 
-- [ ] **T5.1 Módulo de correo** (Pista D) · depende de: T1.2 · SPEC §11
+- [x] **T5.1 Módulo de correo** (Pista D) · depende de: T1.2 · SPEC §11
   - `lib/email/send.ts` con `sendReportEmail(report)`, usando nodemailer:
     - To: el cliente;
     - Cc y Reply-To: la empresa;
