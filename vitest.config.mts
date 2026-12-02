@@ -18,5 +18,7 @@ export default defineConfig({
     env: testEnv,
     globalSetup: ["tests/setup/global-db.ts"],
     fileParallelism: false,
+    // bcrypt cost 12 takes ~0.5 s per hash; login tests run several in a row.
+    testTimeout: 20_000,
   },
 });
