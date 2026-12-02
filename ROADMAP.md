@@ -91,7 +91,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 2 — Login y sesión (Pista A)
 
-- [ ] **T2.1 Sesión y contraseñas** · depende de: T1.2 · SPEC §3
+- [x] **T2.1 Sesión y contraseñas** · depende de: T1.2 · SPEC §3
   - `lib/auth/session.ts` crea y verifica el JWT (jose, HS256) con la cookie de §3.4 y un vencimiento absoluto de 24 h.
   - `lib/auth/password.ts` genera y verifica el hash con bcryptjs.
   - Hecho cuando: hay tests con un token válido, uno vencido y uno manipulado.
