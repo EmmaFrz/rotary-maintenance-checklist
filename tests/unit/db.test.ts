@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db, pool } from "@/lib/db/client";
 import { reports, users } from "@/lib/db/schema";
+import { validFormData } from "../fixtures/report";
 
 afterAll(async () => {
   await db.delete(reports);
@@ -27,7 +28,7 @@ describe("database schema", () => {
       .values({
         submissionId: crypto.randomUUID(),
         formNumber: Number(n),
-        formData: { customerName: "Acme" },
+        formData: validFormData({ customerName: "Acme" }),
         customerEmail: "customer@example.com",
         inspectorSignature: png,
         customerSignature: png,
@@ -39,7 +40,7 @@ describe("database schema", () => {
 
     const [read] = await db.select().from(reports).where(eq(reports.id, inserted.id));
     expect(read.formNumber).toBe(Number(n));
-    expect(read.formData).toEqual({ customerName: "Acme" });
+    expect(read.formData).toEqual(validFormData({ customerName: "Acme" }));
     expect(Buffer.compare(read.inspectorSignature, png)).toBe(0);
     expect(read.pdf.toString()).toBe("%PDF-1.7 test");
     expect(read.sendCount).toBe(0);

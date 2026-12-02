@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DownloadPdfButton } from "@/components/DownloadPdfButton";
+import { ResendButton } from "@/components/ResendButton";
 import { ReportFields } from "@/components/ReportFields";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api-client";
@@ -71,6 +72,12 @@ export function ReportDetailView({ id }: { id: string }) {
         <h1 className="text-2xl font-semibold">Report #{report.formNumber}</h1>
         <div className="flex flex-wrap gap-2">
           <DownloadPdfButton id={report.id} formNumber={report.formNumber} />
+          <ResendButton
+            id={report.id}
+            formNumber={report.formNumber}
+            customerEmail={report.customerEmail}
+            onResent={(result) => setLoad({ state: "ready", report: { ...report, ...result } })}
+          />
           {back}
         </div>
       </div>
