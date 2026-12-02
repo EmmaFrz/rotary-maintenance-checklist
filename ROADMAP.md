@@ -104,7 +104,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Formulario con Username y Password, errores y estado de carga.
   - Con sesión activa, va directo al Dashboard. Respeta `?next=`.
   - Hecho cuando: hay E2E de login correcto e incorrecto.
-- [ ] **T2.4 Protección de rutas** · depende de: T2.1 · SPEC §3.5, §16.3
+- [x] **T2.4 Protección de rutas** · depende de: T2.1 · SPEC §3.5, §16.3
   - Middleware: sin sesión, las páginas van a `/login?next=…` y las APIs responden `401`. Excepciones: login y cron.
   - Helper en el cliente: ante un `401`, redirige al login con `next`.
   - Hecho cuando: un E2E comprueba la redirección y un test comprueba el `401` en cada API.
