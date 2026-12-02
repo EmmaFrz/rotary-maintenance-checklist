@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EmailStep } from "@/components/EmailStep";
 import { FormStep } from "@/components/FormStep";
-import { SignaturePad } from "@/components/SignaturePad";
+import { ReviewStep } from "@/components/ReviewStep";
 import { todayISO } from "@/lib/dates";
 import { useIsClient } from "@/lib/hooks/use-is-client";
 import { FORM_FIELDS, type FormData } from "@/lib/form-schema";
@@ -65,18 +65,21 @@ export function NewReport() {
         />
       )}
       {step === 3 && (
-        <div className="grid grid-cols-1 gap-6 landscape:grid-cols-2">
-          <SignaturePad
-            label={`Inspected By — ${formData.inspectedBy}`}
-            value={inspectorSignature}
-            onChange={setInspectorSignature}
-          />
-          <SignaturePad
-            label="Customer Signature"
-            value={customerSignature}
-            onChange={setCustomerSignature}
-          />
-        </div>
+        <ReviewStep
+          formData={formData}
+          customerEmail={customerEmail}
+          inspectorSignature={inspectorSignature}
+          customerSignature={customerSignature}
+          onInspectorSignature={setInspectorSignature}
+          onCustomerSignature={setCustomerSignature}
+          onEdit={() => {
+            setInspectorSignature(null);
+            setCustomerSignature(null);
+            goTo(1);
+          }}
+          onSubmit={() => {}}
+          sending={false}
+        />
       )}
     </div>
   );

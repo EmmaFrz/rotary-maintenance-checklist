@@ -1,46 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fillReportForm, logIn } from "./fixtures";
-
-/** Number of painted pixels in the canvas. */
-const inkPixels = (canvas: Locator) =>
-  canvas.evaluate((c: HTMLCanvasElement) => {
-    const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
-    let n = 0;
-    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
-    return n;
-  });
-
-async function drawWithMouse(page: Page, canvas: Locator) {
-  const box = (await canvas.boundingBox())!;
-  await page.mouse.move(box.x + 30, box.y + 30);
-  await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + 30 + i * 20, box.y + 30 + i * 8);
-  await page.mouse.up();
-}
-
-/** Draws with synthetic touch pointer events, as a finger on a tablet would. */
-async function drawWithTouch(canvas: Locator) {
-  await canvas.evaluate((c: HTMLCanvasElement) => {
-    const r = c.getBoundingClientRect();
-    const fire = (target: EventTarget, type: string, x: number, y: number, buttons: number) =>
-      target.dispatchEvent(
-        new PointerEvent(type, {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 7,
-          pointerType: "touch",
-          isPrimary: true,
-          buttons,
-          pressure: buttons ? 0.5 : 0,
-          clientX: r.left + x,
-          clientY: r.top + y,
-        }),
-      );
-    fire(c, "pointerdown", 20, 20, 1);
-    for (let i = 1; i <= 10; i++) fire(c, "pointermove", 20 + i * 15, 20 + i * 6, 1);
-    fire(c, "pointerup", 170, 80, 0);
-  });
-}
+import { expect, test } from "@playwright/test";
+import { drawWithMouse, drawWithTouch, fillReportForm, inkPixels, logIn } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await logIn(page, "/reports/new");

@@ -134,7 +134,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Conserva el trazo al girar o cambiar el tamaño.
   - Tiene "Clear", detecta si está vacío con `isEmpty()` y exporta PNG.
   - Hecho cuando: un E2E dibuja con mouse y con eventos táctiles, gira el viewport y la firma sigue ahí.
-- [ ] **T3.5 Paso 3: revisión y firmas** · depende de: T3.3, T3.4 · SPEC §4.4, §5
+- [x] **T3.5 Paso 3: revisión y firmas** · depende de: T3.3, T3.4 · SPEC §4.4, §5
   - Resumen de solo lectura y las dos firmas: "Inspected By — {nombre}" y "Customer Signature".
   - Submit & Send solo se habilita con las dos firmas y con conexión.
   - "Edit report" vuelve al paso 1 y borra las firmas tras confirmar.
