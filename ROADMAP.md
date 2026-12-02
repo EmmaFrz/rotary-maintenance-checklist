@@ -154,7 +154,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Incluye los textos fijos, las líneas, los recuadros, el número en rojo y el espacio del logo.
   - `npm run pdf:sample` genera `tmp/sample.pdf`.
   - Hecho cuando: el PDF de muestra se parece al papel y tiene todos los textos fijos.
-- [ ] **T4.2 Ajuste de texto y firmas** · depende de: T4.1 · SPEC §10.3
+- [x] **T4.2 Ajuste de texto y firmas** · depende de: T4.1 · SPEC §10.3
   - Reducción del tamaño de letra, dirección en 2 líneas, Comments en 8 líneas y corte con "…" con aviso.
   - Firmas escaladas en su recuadro, con el nombre del técnico debajo.
   - Opción `SHOW_CHANGE_IN_PDF`.

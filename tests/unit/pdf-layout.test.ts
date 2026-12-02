@@ -4,6 +4,7 @@ import { generateReportPdf, pdfFileName } from "@/lib/pdf/generate";
 import { STATIC_ITEMS, VALUE_BOXES } from "@/lib/pdf/layout";
 import { FORM_FIELDS } from "@/lib/form-schema";
 import { validFormData } from "../fixtures/report";
+import { signaturePng } from "../fixtures/pdf-samples";
 
 const staticTexts = STATIC_ITEMS.flatMap((i) => (i.kind === "text" ? [i.text] : []));
 
@@ -36,7 +37,12 @@ describe("PDF layout", () => {
   });
 
   it("generates a single Letter page with the title and author", async () => {
-    const bytes = await generateReportPdf({ formNumber: 291052, formData: validFormData() });
+    const bytes = await generateReportPdf({
+      formNumber: 291052,
+      formData: validFormData(),
+      inspectorSignature: signaturePng(),
+      customerSignature: signaturePng(),
+    });
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBe(1);
     const { width, height } = doc.getPage(0).getSize();

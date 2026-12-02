@@ -25,6 +25,9 @@ export interface ValueBox {
   lineGap: number;
   /** Draw an underline below each line (the blanks of the paper form). */
   underline: boolean;
+  /** Font size range for fitting the value (SPEC 10.3). */
+  maxSize: number;
+  minSize: number;
 }
 
 /** Signature image area: the PNG is scaled into it and sits on its bottom edge. */
@@ -64,8 +67,8 @@ const vline = (x: number, y1: number, y2: number) =>
   items.push({ kind: "line", x1: x, y1, x2: x, y2, thickness: 1 });
 
 /** A value blank: underlined from x to x+w, baseline y. */
-function blank(id: FieldId, x: number, y: number, w: number, lines = 1, lineGap = 14) {
-  boxes[id] = { x, y, w, lines, lineGap, underline: true };
+function blank(id: FieldId, x: number, y: number, w: number, lines = 1, lineGap = 14, minSize = 7) {
+  boxes[id] = { x, y, w, lines, lineGap, underline: true, maxSize: 10, minSize };
 }
 
 /** A labelled blank on one row: "Label  ________". */
@@ -96,14 +99,14 @@ hline(TITLE_X, RIGHT, 79, 1);
 
 // ---- Customer and machine -----------------------------------------------------------------
 const HDR_LABEL_W = 104;
-const HDR_LEFT_END = 300;
+const HDR_LEFT_END = 342; // Customer Name needs ~196 pt for 60 characters at 7 pt
 row("inspectionDate", MARGIN, 124, HDR_LABEL_W, HDR_LEFT_END, `${label("inspectionDate")}:`);
 row("customerName", MARGIN, 142, HDR_LABEL_W, HDR_LEFT_END, `${label("customerName")}:`);
 text(`${label("customerAddress")}:`, MARGIN, 160);
-blank("customerAddress", MARGIN + HDR_LABEL_W, 160, HDR_LEFT_END - MARGIN - HDR_LABEL_W, 2, 16);
-row("contactPerson", MARGIN, 194, HDR_LABEL_W, HDR_LEFT_END, `${label("contactPerson")}:`);
-row("brandModel", 330, 124, 76, RIGHT, `${label("brandModel")}:`);
-row("serialNo", 330, 142, 76, RIGHT, `${label("serialNo")}:`);
+blank("customerAddress", MARGIN + HDR_LABEL_W, 160, RIGHT - MARGIN - HDR_LABEL_W, 2, 16);
+row("contactPerson", MARGIN, 194, HDR_LABEL_W, RIGHT, `${label("contactPerson")}:`);
+row("brandModel", 350, 124, 68, RIGHT, `${label("brandModel")}:`);
+row("serialNo", 350, 142, 68, RIGHT, `${label("serialNo")}:`);
 
 // ---- Inspections box ----------------------------------------------------------------------
 const BOX_TOP = 208;
@@ -177,7 +180,7 @@ text("Separator Press Drop (PSI) Greater than 9-12 psi (CHANGE)", MARGIN, 520);
 
 // ---- Comments: 8 ruled lines --------------------------------------------------------------
 text(label("comments"), MARGIN, 542, { size: 11, font: "bold" });
-blank("comments", MARGIN, 560, RIGHT - MARGIN, 8, 14);
+blank("comments", MARGIN, 560, RIGHT - MARGIN, 8, 14, 8);
 
 // ---- Signatures ---------------------------------------------------------------------------
 const SIG_LINE_Y = 724;
@@ -200,6 +203,8 @@ boxes.inspectedBy = {
   lines: 1,
   lineGap: 0,
   underline: false,
+  maxSize: 8,
+  minSize: 7,
 };
 
 text("Customer Signature:", 330, SIG_LINE_Y);
