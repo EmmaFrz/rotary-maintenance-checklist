@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { DownloadPdfButton } from "@/components/DownloadPdfButton";
 import { ReportFields } from "@/components/ReportFields";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api-client";
@@ -68,7 +69,10 @@ export function ReportDetailView({ id }: { id: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Report #{report.formNumber}</h1>
-        <div className="flex flex-wrap gap-2">{back}</div>
+        <div className="flex flex-wrap gap-2">
+          <DownloadPdfButton id={report.id} formNumber={report.formNumber} />
+          {back}
+        </div>
       </div>
 
       <section className="rounded-lg border border-gray-300 p-4">

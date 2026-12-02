@@ -43,6 +43,21 @@ export async function getRecentReport(id: string) {
   return found ?? null;
 }
 
+/** The stored PDF and what is needed to email it again; never regenerated (SPEC 10.1). */
+export async function getRecentReportPdf(id: string) {
+  const [found] = await db
+    .select({
+      id: reports.id,
+      formNumber: reports.formNumber,
+      formData: reports.formData,
+      customerEmail: reports.customerEmail,
+      pdf: reports.pdf,
+    })
+    .from(reports)
+    .where(and(eq(reports.id, id), withinRetention));
+  return found ?? null;
+}
+
 /** Creates the user, or replaces its password and clears any login lock. */
 export async function upsertUser(username: string, passwordHash: string) {
   await db
