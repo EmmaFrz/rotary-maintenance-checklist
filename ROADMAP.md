@@ -187,7 +187,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 6 — Dashboard
 
-- [ ] **T6.1 API de lectura** · depende de: T1.4, T2.4 · SPEC §12, §14
+- [x] **T6.1 API de lectura** · depende de: T1.4, T2.4 · SPEC §12, §14
   - `GET /api/reports` (sin firmas ni PDF) y `GET /api/reports/[id]` (con firmas), solo de los últimos 90 días.
   - Hecho cuando: hay tests de la lista, el detalle, el 404 y la exclusión de los reportes viejos.
 - [ ] **T6.2 Tabla y filtros** · depende de: T6.1, T2.5 · SPEC §4.3

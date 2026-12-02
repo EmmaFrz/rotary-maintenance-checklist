@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
 type Handler<C> = (request: NextRequest, context: C) => Promise<Response>;
 
@@ -30,3 +31,14 @@ export function isSameOrigin(request: NextRequest): boolean {
 }
 
 export const forbidden = () => NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+export const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export const notFound = () => NextResponse.json({ error: "Not found" }, { status: 404 });
+
+/** The session of the request; the proxy already enforces it, routes check again. */
+export const getSession = (request: NextRequest) =>
+  verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+
+/** PNG bytes → data URL for the browser. */
+export const pngDataUrl = (png: Uint8Array) =>
+  `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
