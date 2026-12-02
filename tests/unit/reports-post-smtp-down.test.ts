@@ -8,14 +8,12 @@ import { reportBody, resetDbWithUser } from "./report-helpers";
 // The SMTP server is down: every delivery fails with a connection error.
 vi.mock("@/lib/email/send", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/email/send")>()),
-  sendReportEmail: vi
-    .fn()
-    .mockRejectedValue(
-      Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:1025"), {
-        code: "ESOCKET",
-        command: "CONN",
-      }),
-    ),
+  sendReportEmail: vi.fn().mockRejectedValue(
+    Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:1025"), {
+      code: "ESOCKET",
+      command: "CONN",
+    }),
+  ),
 }));
 
 let cookie: string;
