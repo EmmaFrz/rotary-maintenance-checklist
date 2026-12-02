@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test, type Download } from "@playwright/test";
 import { logIn } from "./fixtures";
-import { createReport, devDb } from "./seed";
+import { createReport, devDb, closeDevDb } from "./seed";
+
+test.afterAll(closeDevDb);
 
 const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
@@ -27,6 +29,7 @@ test("Download PDF from the table and the detail gives the stored file", async (
   const expected = await storedPdfHash(report.id);
 
   await page.reload();
+  await expect(page.locator("tbody tr").first()).toBeVisible(); // hydrated
   await page.getByLabel("Search").fill(token);
   const row = page.locator(`tr[data-report="${report.formNumber}"]`);
   const [fromTable] = await Promise.all([

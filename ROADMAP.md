@@ -213,7 +213,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 8 — Calidad, despliegue y entrega
 
-- [ ] **T8.1 E2E completo** · depende de: Fases 2–7 · SPEC §17
+- [x] **T8.1 E2E completo** · depende de: Fases 2–7 · SPEC §17
   - Playwright con viewports de iPad y de tablet Android, con un test por cada criterio de aceptación que se pueda automatizar.
   - Hecho cuando: todos pasan.
 - [ ] **T8.2 Revisión de seguridad** · depende de: Fases 2–7 · SPEC §16.3
