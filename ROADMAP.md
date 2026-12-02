@@ -143,7 +143,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - Guarda en `localStorage` (`rotary-draft-v1`) el paso, los datos, el correo, las firmas y el `submissionId`.
   - Al abrir New Report, pregunta Continue / Discard. El guardado se borra cuando el servidor confirma que recibió el reporte.
   - Hecho cuando: un E2E recarga la página a mitad del reporte y lo recupera.
-- [ ] **T3.7 Pantalla de resultado** · depende de: T3.5 · SPEC §4.4
+- [x] **T3.7 Pantalla de resultado** · depende de: T3.5 · SPEC §4.4
   - Cubre tres casos: enviado, guardado sin correo, y no guardado (con "Try again", que conserva todo).
   - Hecho cuando: los tres casos se ven bien con respuestas simuladas del API.
 
