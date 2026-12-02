@@ -12,6 +12,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { FormData } from "@/lib/form-schema";
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
@@ -37,7 +38,7 @@ export const reports = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     submissionId: uuid("submission_id").notNull().unique(),
     formNumber: bigint("form_number", { mode: "number" }).notNull().unique(),
-    formData: jsonb("form_data").$type<Record<string, string>>().notNull(),
+    formData: jsonb("form_data").$type<FormData>().notNull(), // validated with formDataSchema
     customerEmail: text("customer_email").notNull(),
     inspectorSignature: bytea("inspector_signature").notNull(),
     customerSignature: bytea("customer_signature").notNull(),

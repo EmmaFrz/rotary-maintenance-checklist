@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DownloadPdfButton } from "@/components/DownloadPdfButton";
+import { ResendButton, type ResendResult } from "@/components/ResendButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api-client";
 import { formatDateTimeUS, formatDateUS } from "@/lib/dates";
@@ -44,6 +45,13 @@ export function Dashboard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
     void fetchReports();
   }, [fetchReports]);
+
+  const applyResend = (id: string, result: ResendResult) =>
+    setLoad((l) =>
+      l.state === "ready"
+        ? { ...l, reports: l.reports.map((r) => (r.id === id ? { ...r, ...result } : r)) }
+        : l,
+    );
 
   const indexed = useMemo(
     () =>
@@ -172,6 +180,12 @@ export function Dashboard() {
                           View
                         </Link>
                         <DownloadPdfButton id={r.id} formNumber={r.formNumber} />
+                        <ResendButton
+                          id={r.id}
+                          formNumber={r.formNumber}
+                          customerEmail={r.customerEmail}
+                          onResent={(result) => applyResend(r.id, result)}
+                        />
                       </div>
                     </td>
                   </tr>
