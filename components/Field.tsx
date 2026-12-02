@@ -1,6 +1,6 @@
 "use client";
 
-import type { FieldDef } from "@/lib/form-schema";
+import { needsChange, type FieldDef } from "@/lib/form-schema";
 
 interface FieldProps {
   field: FieldDef;
@@ -46,6 +46,14 @@ export function Field({ field, value, error, onChange }: FieldProps) {
           spellCheck={field.noAutocorrect ? false : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
+      )}
+      {field.changeAlert && needsChange(field, value) && (
+        <p role="status" className="mt-1 flex flex-wrap items-center gap-2 text-red-700">
+          <span className="rounded bg-red-700 px-2 py-0.5 text-sm font-bold text-white">
+            CHANGE
+          </span>
+          Greater than {field.changeAlert.limit} psi — change the {field.changeAlert.part}
+        </p>
       )}
       {error && (
         <p id={errorId} className="mt-1 text-red-700">
