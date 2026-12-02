@@ -95,7 +95,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `lib/auth/session.ts` crea y verifica el JWT (jose, HS256) con la cookie de §3.4 y un vencimiento absoluto de 24 h.
   - `lib/auth/password.ts` genera y verifica el hash con bcryptjs.
   - Hecho cuando: hay tests con un token válido, uno vencido y uno manipulado.
-- [ ] **T2.2 API de login y logout** · depende de: T1.4, T2.1 · SPEC §3.6–3.8, §14
+- [x] **T2.2 API de login y logout** · depende de: T1.4, T2.1 · SPEC §3.6–3.8, §14
   - `POST /api/auth/login` y `POST /api/auth/logout`.
   - Tras 5 fallos, bloqueo de 15 min (`429`), siempre con mensaje genérico.
   - Comprobación del header `Origin` en los POST.
