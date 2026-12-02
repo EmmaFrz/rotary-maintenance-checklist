@@ -14,3 +14,13 @@ test("APIs answer 401 without a session", async ({ request }) => {
   const res = await request.get("/api/reports");
   expect(res.status()).toBe(401);
 });
+
+test("the purge cron is not behind the login but needs its secret", async ({ request }) => {
+  const res = await request.get("/api/cron/purge", { maxRedirects: 0 });
+  expect(res.status()).toBe(401);
+  const wrong = await request.get("/api/cron/purge", {
+    headers: { authorization: "Bearer wrong" },
+    maxRedirects: 0,
+  });
+  expect(wrong.status()).toBe(401);
+});

@@ -56,7 +56,7 @@ describe("POST /api/auth/login", () => {
     const [user] = await db.select().from(users).where(eq(users.username, "tech"));
     const minutes = (user.lockedUntil!.getTime() - Date.now()) / 60_000;
     expect(minutes).toBeGreaterThan(14);
-    expect(minutes).toBeLessThanOrEqual(15);
+    expect(minutes).toBeLessThanOrEqual(15.05); // DB and host clocks may differ by a few ms
   });
 
   it("unlocks once the lock expires", async () => {

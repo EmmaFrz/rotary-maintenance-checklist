@@ -207,7 +207,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 7 — Retención
 
-- [ ] **T7.1 Borrado a los 90 días** · depende de: T1.4 · SPEC §12, §18
+- [x] **T7.1 Borrado a los 90 días** · depende de: T1.4 · SPEC §12, §18
   - `GET /api/cron/purge` protegido con `CRON_SECRET`, y `vercel.json` con la tarea diaria.
   - Hecho cuando: un test comprueba que solo se borra lo de más de 90 días y que sin el secreto responde 401.
 
