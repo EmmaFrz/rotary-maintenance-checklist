@@ -4,7 +4,7 @@ import { E2E_USERNAME, logIn } from "./fixtures";
 test("a correct login opens the dashboard", async ({ page }) => {
   await logIn(page);
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Maintenance Checklist" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 });
 
 test("an incorrect login shows the generic error", async ({ page }) => {
