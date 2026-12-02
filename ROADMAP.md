@@ -232,6 +232,6 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
     - girar la pantalla;
     - revisar el PDF recibido.
   - Cada problema que aparezca se anota como tarea nueva.
-- [ ] **T8.6 README de operación y entrega** · depende de: T8.3 · SPEC §18
+- [x] **T8.6 README de operación y entrega** · depende de: T8.3 · SPEC §18
   - Explica cómo cambiar la contraseña, el número del formulario y la cuenta de correo, dónde están las variables, cómo ver los logs y cómo desplegar.
   - Hecho cuando: otra persona puede seguirlo sin ayuda.
