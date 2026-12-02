@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { DownloadPdfButton } from "@/components/DownloadPdfButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api-client";
 import { formatDateTimeUS, formatDateUS } from "@/lib/dates";
@@ -170,6 +171,7 @@ export function Dashboard() {
                         <Link href={`/reports/${r.id}`} className="btn-secondary">
                           View
                         </Link>
+                        <DownloadPdfButton id={r.id} formNumber={r.formNumber} />
                       </div>
                     </td>
                   </tr>

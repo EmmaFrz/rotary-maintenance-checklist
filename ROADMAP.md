@@ -198,7 +198,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [x] **T6.3 Detalle** · depende de: T6.1 · SPEC §4.5
   - Todos los campos en solo lectura, las firmas y los datos de envío.
   - Hecho cuando: un E2E abre un reporte y comprueba sus datos.
-- [ ] **T6.4 Descargar PDF** · depende de: T6.1 · SPEC §10.1, §14
+- [x] **T6.4 Descargar PDF** · depende de: T6.1 · SPEC §10.1, §14
   - `GET /api/reports/[id]/pdf` y los botones en la tabla y en el detalle.
   - Hecho cuando: el archivo descargado es idéntico al guardado (mismo hash).
 - [ ] **T6.5 Reenviar** · depende de: T6.1, T5.1 · SPEC §11, §14
