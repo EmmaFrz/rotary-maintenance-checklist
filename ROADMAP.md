@@ -75,7 +75,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `docker-compose.yml` con Postgres y Mailpit.
   - El README explica cómo levantar todo en local.
   - Hecho cuando: con `.env.example` copiado, `docker compose up` + `npm run dev` funcionan.
-- [ ] **T1.4 Base de datos** · depende de: T1.2, T1.3 · SPEC §13
+- [x] **T1.4 Base de datos** · depende de: T1.2, T1.3 · SPEC §13
   - Esquema de Drizzle para `users`, `reports` y `report_number_seq`, con `customType` para `bytea` si hace falta.
   - Primera migración y el script `npm run db:migrate`.
   - `lib/db/client.ts` funciona tanto con el Postgres local como con Neon.
