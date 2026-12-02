@@ -71,7 +71,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `lib/business-rules.ts` tiene todas las constantes de §15.3: límites, retención, sesión, zona horaria y textos de la empresa.
   - `.env.example` completo.
   - Hecho cuando: si falta una variable, el error se entiende; `env.ts` tiene tests.
-- [ ] **T1.3 Entorno local** · depende de: T1.1 · SPEC §15.5
+- [x] **T1.3 Entorno local** · depende de: T1.1 · SPEC §15.5
   - `docker-compose.yml` con Postgres y Mailpit.
   - El README explica cómo levantar todo en local.
   - Hecho cuando: con `.env.example` copiado, `docker compose up` + `npm run dev` funcionan.
