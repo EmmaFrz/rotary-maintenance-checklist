@@ -1,0 +1,7 @@
+.next
+node_modules
+drizzle
+tmp
+playwright-report
+test-results
+*.md
