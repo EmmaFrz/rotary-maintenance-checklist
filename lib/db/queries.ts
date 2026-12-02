@@ -1,6 +1,47 @@
-import { eq, max, sql } from "drizzle-orm";
+import { and, desc, eq, gte, max, sql } from "drizzle-orm";
+import { RETENTION_DAYS } from "@/lib/business-rules";
 import { db } from "./client";
 import { reports, users, type NewReport } from "./schema";
+
+/** Reports older than RETENTION_DAYS are never shown, even if the purge did not run (SPEC 12). */
+const withinRetention = gte(
+  reports.createdAt,
+  sql`now() - make_interval(days => ${RETENTION_DAYS})`,
+);
+
+/** Columns of the Dashboard list: no signatures and no PDF (SPEC 14). */
+const listColumns = {
+  id: reports.id,
+  formNumber: reports.formNumber,
+  formData: reports.formData,
+  customerEmail: reports.customerEmail,
+  emailStatus: reports.emailStatus,
+  emailError: reports.emailError,
+  sendCount: reports.sendCount,
+  firstSentAt: reports.firstSentAt,
+  lastSentAt: reports.lastSentAt,
+  createdAt: reports.createdAt,
+};
+
+export async function listRecentReports() {
+  return db
+    .select(listColumns)
+    .from(reports)
+    .where(withinRetention)
+    .orderBy(desc(reports.formNumber));
+}
+
+export async function getRecentReport(id: string) {
+  const [found] = await db
+    .select({
+      ...listColumns,
+      inspectorSignature: reports.inspectorSignature,
+      customerSignature: reports.customerSignature,
+    })
+    .from(reports)
+    .where(and(eq(reports.id, id), withinRetention));
+  return found ?? null;
+}
 
 /** Creates the user, or replaces its password and clears any login lock. */
 export async function upsertUser(username: string, passwordHash: string) {

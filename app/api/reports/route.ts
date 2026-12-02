@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { apiHandler, forbidden, isSameOrigin } from "@/lib/api";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { NextResponse } from "next/server";
+import { apiHandler, forbidden, getSession, isSameOrigin, unauthorized } from "@/lib/api";
 import {
   findReportBySubmissionId,
   insertReport,
+  listRecentReports,
   nextFormNumber,
   recordEmailResult,
 } from "@/lib/db/queries";
@@ -16,14 +16,17 @@ export const maxDuration = 30; // PDF + SMTP (20 s timeout)
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
-const sessionOf = (request: NextRequest) =>
-  verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+/** GET /api/reports — reports of the last 90 days, highest number first, without signatures or PDF. */
+export const GET = apiHandler(async (request) => {
+  if (!(await getSession(request))) return unauthorized();
+  return NextResponse.json(await listRecentReports());
+});
 
 /** POST /api/reports — validate, save and email a signed report (SPEC 5.8). */
 export const POST = apiHandler(async (request) => {
   if (!isSameOrigin(request)) return forbidden();
-  const session = await sessionOf(request);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await getSession(request);
+  if (!session) return unauthorized();
 
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "Report is too large" }, { status: 413 });
