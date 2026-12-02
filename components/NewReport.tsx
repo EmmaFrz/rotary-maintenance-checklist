@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EmailStep } from "@/components/EmailStep";
 import { FormStep } from "@/components/FormStep";
 import { todayISO } from "@/lib/dates";
 import { useIsClient } from "@/lib/hooks/use-is-client";
@@ -38,6 +39,7 @@ export function NewReport() {
   const isClient = useIsClient();
   const [step, setStep] = useState<Step>(1);
   const [formData, setFormData] = useState<FormData>(emptyFormData);
+  const [customerEmail, setCustomerEmail] = useState("");
 
   function goTo(next: Step) {
     setStep(next);
@@ -51,6 +53,14 @@ export function NewReport() {
       <h1 className="mb-2 text-2xl font-semibold">New Report</h1>
       <StepIndicator step={step} />
       {step === 1 && <FormStep data={formData} onChange={setFormData} onContinue={() => goTo(2)} />}
+      {step === 2 && (
+        <EmailStep
+          email={customerEmail}
+          onChange={setCustomerEmail}
+          onBack={() => goTo(1)}
+          onContinue={() => goTo(3)}
+        />
+      )}
     </div>
   );
 }
