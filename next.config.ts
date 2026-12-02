@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The PDF generator reads its fonts (and optional logo) from disk at runtime.
+  outputFileTracingIncludes: {
+    "/api/reports": ["./lib/pdf/assets/**/*"],
+  },
   // Security headers (SPEC 16.3)
   async headers() {
     return [

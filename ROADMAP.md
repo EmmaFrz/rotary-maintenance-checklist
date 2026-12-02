@@ -175,7 +175,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
   - `lib/email/template.ts` arma el asunto y el cuerpo de §11, en texto y en HTML.
   - El único adjunto es el PDF.
   - Hecho cuando: un test contra Mailpit comprueba los destinatarios, el asunto, el cuerpo y que haya un solo adjunto PDF.
-- [ ] **T5.2 API para enviar el reporte** · depende de: T1.4, T1.6, T2.4, T4.2, T5.1 · SPEC §5.8, §9, §14
+- [x] **T5.2 API para enviar el reporte** · depende de: T1.4, T1.6, T2.4, T4.2, T5.1 · SPEC §5.8, §9, §14
   - `POST /api/reports`: valida, evita duplicados con `submissionId`, toma el número de la secuencia, genera el PDF, guarda, envía y actualiza el estado.
   - Runtime Node, `maxDuration` de 30 s o más y cuerpo de hasta 2 MB.
   - Hecho cuando: hay tests de envío correcto, datos inválidos (400), doble envío (un solo reporte) y SMTP caído (queda `failed`).
