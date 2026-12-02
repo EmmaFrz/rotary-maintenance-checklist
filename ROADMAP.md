@@ -60,7 +60,7 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 
 ## Fase 1 — Fundaciones
 
-- [ ] **T1.1 Proyecto base** · depende de: — · SPEC §15.1, §15.2
+- [x] **T1.1 Proyecto base** · depende de: — · SPEC §15.1, §15.2
   - Next.js (App Router) con TypeScript estricto, Tailwind, ESLint y Prettier.
   - Vitest y Playwright configurados, con un test de ejemplo cada uno.
   - Las carpetas de SPEC §15.2 creadas.
