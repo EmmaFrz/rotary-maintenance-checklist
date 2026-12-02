@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EmailStep } from "@/components/EmailStep";
 import { FormStep } from "@/components/FormStep";
+import { SignaturePad } from "@/components/SignaturePad";
 import { todayISO } from "@/lib/dates";
 import { useIsClient } from "@/lib/hooks/use-is-client";
 import { FORM_FIELDS, type FormData } from "@/lib/form-schema";
@@ -40,6 +41,8 @@ export function NewReport() {
   const [step, setStep] = useState<Step>(1);
   const [formData, setFormData] = useState<FormData>(emptyFormData);
   const [customerEmail, setCustomerEmail] = useState("");
+  const [inspectorSignature, setInspectorSignature] = useState<string | null>(null);
+  const [customerSignature, setCustomerSignature] = useState<string | null>(null);
 
   function goTo(next: Step) {
     setStep(next);
@@ -60,6 +63,20 @@ export function NewReport() {
           onBack={() => goTo(1)}
           onContinue={() => goTo(3)}
         />
+      )}
+      {step === 3 && (
+        <div className="grid grid-cols-1 gap-6 landscape:grid-cols-2">
+          <SignaturePad
+            label={`Inspected By — ${formData.inspectedBy}`}
+            value={inspectorSignature}
+            onChange={setInspectorSignature}
+          />
+          <SignaturePad
+            label="Customer Signature"
+            value={customerSignature}
+            onChange={setCustomerSignature}
+          />
+        </div>
       )}
     </div>
   );
