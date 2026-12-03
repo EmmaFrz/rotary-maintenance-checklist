@@ -17,8 +17,8 @@ interface ResultScreenProps {
 export function ResultScreen({ result, onNewReport, onTryAgain, retrying }: ResultScreenProps) {
   if (result.kind === "notSaved") {
     return (
-      <div role="alert" className="space-y-4 rounded-lg border border-red-300 bg-red-50 p-6">
-        <h2 className="text-xl font-semibold text-red-800">The report was not sent</h2>
+      <div role="alert" className="card max-w-2xl space-y-4 border-t-4 border-red-500 p-6">
+        <h2 className="text-xl font-semibold text-red-700">The report was not sent</h2>
         <p>
           Something went wrong and the report was not saved. Your data and signatures are kept.
           Check your internet connection and try again.
@@ -33,15 +33,25 @@ export function ResultScreen({ result, onNewReport, onTryAgain, retrying }: Resu
   const sent = result.kind === "sent";
   return (
     <div
-      className={`space-y-4 rounded-lg border p-6 ${sent ? "border-green-300 bg-green-50" : "border-amber-300 bg-amber-50"}`}
+      className={`card max-w-2xl space-y-4 border-t-4 p-6 ${sent ? "border-emerald-500" : "border-amber-500"}`}
     >
-      <h2 className="text-xl font-semibold">{sent ? "Report sent" : "Report saved"}</h2>
+      <h2
+        className={`flex items-center gap-2 text-xl font-semibold ${sent ? "text-emerald-700" : "text-amber-700"}`}
+      >
+        <span
+          aria-hidden="true"
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-white ${sent ? "bg-emerald-500" : "bg-amber-500"}`}
+        >
+          {sent ? "✓" : "!"}
+        </span>
+        {sent ? "Report sent" : "Report saved"}
+      </h2>
       <p>
         {sent
           ? `Report #${result.formNumber} was sent to ${result.customerEmail} with a copy to the company.`
           : `Report #${result.formNumber} was saved, but the email could not be sent. You can resend it from the Dashboard.`}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 pt-2">
         <button type="button" onClick={onNewReport} className="btn-primary">
           New Report
         </button>

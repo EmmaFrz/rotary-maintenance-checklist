@@ -30,13 +30,15 @@ export function ReviewStep(props: ReviewStepProps) {
   return (
     <div className="space-y-6">
       <ReportFields data={props.formData} />
-      <section className="rounded-lg border border-gray-300 p-4">
-        <h2 className="mb-2 text-lg font-semibold">Customer email</h2>
-        <p data-field="customerEmail" className="break-words">
+      <section className="card p-5">
+        <h2 className="mb-1 text-xs font-medium tracking-wide text-slate-500 uppercase">
+          Customer email
+        </h2>
+        <p data-field="customerEmail" className="break-words text-slate-900">
           {props.customerEmail}
         </p>
       </section>
-      <section className="grid grid-cols-1 gap-6 landscape:grid-cols-2">
+      <section className="card grid grid-cols-1 gap-6 p-5 landscape:grid-cols-2">
         <SignaturePad
           label={`Inspected By — ${props.formData.inspectedBy}`}
           value={props.inspectorSignature}
@@ -48,7 +50,7 @@ export function ReviewStep(props: ReviewStepProps) {
           onChange={props.onCustomerSignature}
         />
       </section>
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="card flex flex-wrap justify-between gap-2 p-3">
         <button type="button" onClick={edit} disabled={props.sending} className="btn-secondary">
           Edit report
         </button>
@@ -56,7 +58,7 @@ export function ReviewStep(props: ReviewStepProps) {
           type="button"
           onClick={props.onSubmit}
           disabled={!canSubmit}
-          className="btn-primary"
+          className="btn-primary px-6"
         >
           {props.sending ? "Sending…" : "Submit & Send"}
         </button>

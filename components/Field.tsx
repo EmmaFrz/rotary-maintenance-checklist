@@ -20,12 +20,12 @@ export function Field({ field, value, error, onChange }: FieldProps) {
     value,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? errorId : undefined,
-    className: `input ${error ? "border-red-600" : ""}`,
+    className: "input",
   };
 
   return (
     <div className={field.type === "textarea" ? "landscape:col-span-2" : undefined}>
-      <label htmlFor={id} className="mb-1 block font-medium">
+      <label htmlFor={id} className="field-label">
         {field.label}
       </label>
       {field.type === "textarea" ? (
@@ -48,15 +48,18 @@ export function Field({ field, value, error, onChange }: FieldProps) {
         />
       )}
       {field.changeAlert && needsChange(field, value) && (
-        <p role="status" className="mt-1 flex flex-wrap items-center gap-2 text-red-700">
-          <span className="rounded bg-red-700 px-2 py-0.5 text-sm font-bold text-white">
+        <p
+          role="status"
+          className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200"
+        >
+          <span className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-bold tracking-wide text-white">
             CHANGE
           </span>
           Greater than {field.changeAlert.limit} psi — change the {field.changeAlert.part}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1 text-red-700">
+        <p id={errorId} className="mt-1.5 text-sm font-medium text-red-600">
           {error}
         </p>
       )}

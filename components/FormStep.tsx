@@ -49,13 +49,16 @@ export function FormStep({ data, onChange, onContinue }: FormStepProps) {
       }}
       className="space-y-6"
     >
-      <p className="font-medium">
-        Form No.: <span className="text-gray-600">assigned when sent</span>
+      <p className="inline-flex rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs ring-1 ring-slate-200">
+        Form No.:&nbsp;<span className="text-slate-500">assigned when sent</span>
       </p>
       {SECTIONS.map((section) => (
-        <fieldset key={section} className="rounded-lg border border-gray-300 p-4">
-          <legend className="px-1 text-lg font-semibold">{section}</legend>
-          <div className="grid grid-cols-1 gap-4 landscape:grid-cols-2">
+        <fieldset key={section} className="card p-5 sm:p-6">
+          <legend className="float-left mb-4 flex w-full items-center gap-2 text-base font-semibold text-slate-900">
+            <span aria-hidden="true" className="h-4 w-1 rounded-full bg-blue-600" />
+            {section}
+          </legend>
+          <div className="clear-both grid grid-cols-1 gap-x-6 gap-y-4 landscape:grid-cols-2">
             {FORM_FIELDS.filter((f) => f.section === section).map((field) => (
               <Field
                 key={field.id}
@@ -69,10 +72,12 @@ export function FormStep({ data, onChange, onContinue }: FormStepProps) {
         </fieldset>
       ))}
       {submitted && Object.keys(errors).length > 0 && (
-        <p className="text-red-700">Please complete the highlighted fields.</p>
+        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-200">
+          Please complete the highlighted fields.
+        </p>
       )}
       <div className="flex justify-end">
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary px-6">
           Continue
         </button>
       </div>

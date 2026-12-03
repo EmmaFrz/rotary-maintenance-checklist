@@ -32,7 +32,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <label className="block">
-        <span className="mb-1 block font-medium">Username</span>
+        <span className="field-label">Username</span>
         <input
           name="username"
           autoComplete="username"
@@ -44,7 +44,7 @@ export function LoginForm({ next }: { next: string }) {
         />
       </label>
       <label className="block">
-        <span className="mb-1 block font-medium">Password</span>
+        <span className="field-label">Password</span>
         <input
           name="password"
           type="password"
@@ -54,7 +54,10 @@ export function LoginForm({ next }: { next: string }) {
         />
       </label>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200"
+        >
           {error}
         </p>
       )}

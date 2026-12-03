@@ -74,15 +74,17 @@ export function Dashboard() {
   }, [indexed, query, from, to, status]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-gray-600">Reports are kept for 90 days.</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+          <p className="mt-0.5 text-sm text-slate-500">Reports are kept for 90 days.</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="card grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Search</span>
+          <span className="field-label">Search</span>
           <input
             type="search"
             value={query}
@@ -92,7 +94,7 @@ export function Dashboard() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">From</span>
+          <span className="field-label">From</span>
           <input
             type="date"
             value={from}
@@ -101,11 +103,11 @@ export function Dashboard() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">To</span>
+          <span className="field-label">To</span>
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Status</span>
+          <span className="field-label">Status</span>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as StatusFilter)}
@@ -118,10 +120,10 @@ export function Dashboard() {
         </label>
       </div>
 
-      {load.state === "loading" && <p className="text-gray-600">Loading reports…</p>}
+      {load.state === "loading" && <p className="card p-6 text-slate-500">Loading reports…</p>}
 
       {load.state === "error" && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 text-red-800">
+        <div role="alert" className="card flex flex-wrap items-center gap-3 p-4 text-red-700">
           <span>The reports could not be loaded.</span>
           <button type="button" onClick={fetchReports} className="btn-secondary">
             Retry
@@ -130,17 +132,17 @@ export function Dashboard() {
       )}
 
       {load.state === "ready" && load.reports.length === 0 && (
-        <p className="text-gray-600">No reports in the last 90 days.</p>
+        <p className="card p-10 text-center text-slate-500">No reports in the last 90 days.</p>
       )}
 
       {load.state === "ready" && load.reports.length > 0 && (
         <>
-          <p className="text-sm text-gray-600" aria-live="polite">
+          <p className="text-sm text-slate-500" aria-live="polite">
             {visible.length} of {load.reports.length} reports
           </p>
-          <div className="overflow-x-auto rounded-lg border border-gray-300">
+          <div className="card overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="bg-gray-100">
+              <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
                   {[
                     "Form No.",
@@ -153,7 +155,11 @@ export function Dashboard() {
                     "Last sent",
                     "Actions",
                   ].map((h) => (
-                    <th key={h} scope="col" className="px-3 py-2 font-semibold">
+                    <th
+                      key={h}
+                      scope="col"
+                      className="px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase"
+                    >
                       {h}
                     </th>
                   ))}
@@ -161,20 +167,33 @@ export function Dashboard() {
               </thead>
               <tbody>
                 {visible.map((r) => (
-                  <tr key={r.id} className="border-t border-gray-200" data-report={r.formNumber}>
-                    <td className="px-3 py-2 font-medium">{r.formNumber}</td>
-                    <td className="px-3 py-2">{formatDateUS(r.formData.inspectionDate)}</td>
-                    <td className="px-3 py-2">{r.formData.customerName}</td>
-                    <td className="px-3 py-2">{r.formData.brandModel}</td>
-                    <td className="px-3 py-2">{r.formData.serialNo}</td>
-                    <td className="px-3 py-2 break-all">{r.customerEmail}</td>
-                    <td className="px-3 py-2">
+                  <tr
+                    key={r.id}
+                    className="border-t border-slate-100 transition-colors hover:bg-blue-50/40"
+                    data-report={r.formNumber}
+                  >
+                    <td className="px-4 py-3 font-semibold text-slate-900 tabular-nums">
+                      {r.formNumber}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {formatDateUS(r.formData.inspectionDate)}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">{r.formData.customerName}</td>
+                    <td className="px-4 py-3 text-slate-700">{r.formData.brandModel}</td>
+                    <td className="px-4 py-3 text-slate-700">{r.formData.serialNo}</td>
+                    <td
+                      className="max-w-56 truncate px-4 py-3 text-slate-700"
+                      title={r.customerEmail}
+                    >
+                      {r.customerEmail}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
                       <StatusBadge status={r.emailStatus} />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3 text-slate-700">
                       {r.lastSentAt ? formatDateTimeUS(r.lastSentAt) : "—"}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3 text-slate-700">
                       <div className="flex gap-2">
                         <Link href={`/reports/${r.id}`} className="btn-secondary">
                           View
@@ -193,7 +212,9 @@ export function Dashboard() {
               </tbody>
             </table>
           </div>
-          {visible.length === 0 && <p className="text-gray-600">No reports match the filters.</p>}
+          {visible.length === 0 && (
+            <p className="card p-6 text-center text-slate-500">No reports match the filters.</p>
+          )}
         </>
       )}
     </div>

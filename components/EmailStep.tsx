@@ -23,10 +23,10 @@ export function EmailStep({ email, onChange, onBack, onContinue }: EmailStepProp
         setSubmitted(true);
         if (result.success) onContinue();
       }}
-      className="max-w-xl space-y-4"
+      className="card max-w-xl space-y-6 p-6"
     >
       <div>
-        <label htmlFor="customer-email" className="mb-1 block font-medium">
+        <label htmlFor="customer-email" className="field-label">
           Customer email
         </label>
         <input
@@ -41,14 +41,14 @@ export function EmailStep({ email, onChange, onBack, onContinue }: EmailStepProp
           aria-invalid={error ? true : undefined}
           aria-describedby="customer-email-help"
           onChange={(e) => onChange(e.target.value)}
-          className={`input ${error ? "border-red-600" : ""}`}
+          className="input"
         />
-        <p id="customer-email-help" className="mt-1 text-gray-600">
+        <p id="customer-email-help" className="mt-1.5 text-sm text-slate-500">
           The report will be emailed to this address and a copy to the company.
         </p>
-        {error && <p className="mt-1 text-red-700">{error}</p>}
+        {error && <p className="mt-1.5 text-sm font-medium text-red-600">{error}</p>}
       </div>
-      <div className="flex justify-between gap-2">
+      <div className="flex justify-between gap-2 border-t border-slate-100 pt-5">
         <button type="button" onClick={onBack} className="btn-secondary">
           Back
         </button>

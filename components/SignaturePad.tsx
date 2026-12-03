@@ -68,8 +68,8 @@ export function SignaturePad({ label, value, onChange }: SignaturePadProps) {
 
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="font-medium">{label}</span>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-slate-800">{label}</span>
         <button type="button" onClick={clear} disabled={!value} className="btn-secondary">
           Clear
         </button>
@@ -78,7 +78,7 @@ export function SignaturePad({ label, value, onChange }: SignaturePadProps) {
         ref={canvasRef}
         aria-label={label}
         data-empty={value ? "false" : "true"}
-        className="block h-44 w-full touch-none rounded-md border-2 border-dashed border-gray-400 bg-white"
+        className="block h-44 w-full touch-none rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 data-[empty=false]:border-blue-300 data-[empty=false]:bg-white"
       />
     </div>
   );
