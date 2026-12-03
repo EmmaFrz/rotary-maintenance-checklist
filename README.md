@@ -5,6 +5,17 @@ Web app that replaces the paper "Maintenance Checklist – ROTARY" form. The tec
 - Technical spec: [SPEC.md](SPEC.md) · Task plan: [ROADMAP.md](ROADMAP.md) · Security review: [docs/security-review.md](docs/security-review.md) · Try it locally as in production: [docs/mock-production.md](docs/mock-production.md)
 - Stack: Next.js (App Router) + TypeScript, PostgreSQL (Neon in production) with Drizzle, pdf-lib, nodemailer (SMTP), hosted on Vercel.
 
+## Test deployment
+
+**https://rotary-maintenance-checklist.vercel.app**: a demo deployment on Vercel with a Neon database. Its email goes to an [Ethereal](https://ethereal.email) test inbox, so messages are captured and never delivered. Login credentials are shared privately and are not in this repository.
+
+On Vercel the build runs `npm run vercel-build` ([scripts/vercel-build.ts](scripts/vercel-build.ts)). It applies the database migrations and, when the optional `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD` / `BOOTSTRAP_FORM_NUMBER` variables exist, creates the user and sets the first form number. Each deploy re-applies them, which also clears a login lock. To check a deployment end to end:
+
+```bash
+SMOKE_BASE_URL=https://<deployment> SMOKE_USERNAME=<user> SMOKE_PASSWORD=<password> \
+SMOKE_CRON_SECRET=<cron secret> npm run test:smoke
+```
+
 ---
 
 ## 1. Operation guide
