@@ -44,10 +44,10 @@ export function ReportDetailView({ id }: { id: string }) {
     </Link>
   );
 
-  if (load.state === "loading") return <p className="text-gray-600">Loading report…</p>;
+  if (load.state === "loading") return <p className="card p-6 text-slate-500">Loading report…</p>;
   if (load.state === "notFound") {
     return (
-      <div className="space-y-4">
+      <div className="card space-y-4 p-6 text-slate-700">
         <p>Report not found. Reports are kept for 90 days.</p>
         {back}
       </div>
@@ -55,7 +55,7 @@ export function ReportDetailView({ id }: { id: string }) {
   }
   if (load.state === "error") {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-3 text-red-800">
+      <div role="alert" className="card flex flex-wrap items-center gap-3 p-4 text-red-700">
         <span>The report could not be loaded.</span>
         <button type="button" onClick={fetchReport} className="btn-secondary">
           Retry
@@ -69,7 +69,9 @@ export function ReportDetailView({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Report #{report.formNumber}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Report #{report.formNumber}
+        </h1>
         <div className="flex flex-wrap gap-2">
           <DownloadPdfButton id={report.id} formNumber={report.formNumber} />
           <ResendButton
@@ -82,37 +84,48 @@ export function ReportDetailView({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="rounded-lg border border-gray-300 p-4">
-        <h2 className="mb-2 text-lg font-semibold">Email</h2>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+      <section className="card p-5">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-900">
+          <span aria-hidden="true" className="h-4 w-1 rounded-full bg-blue-600" />
+          Email
+        </h2>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <dt className="text-sm text-gray-600">Sent to</dt>
+            <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">Sent to</dt>
             <dd className="break-all" data-field="sentTo">
               {report.customerEmail}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-gray-600">Status</dt>
+            <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">Status</dt>
             <dd data-field="status">
               <StatusBadge status={report.emailStatus} />
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-gray-600">Times sent</dt>
+            <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+              Times sent
+            </dt>
             <dd data-field="sendCount">{report.sendCount}</dd>
           </div>
           <div>
-            <dt className="text-sm text-gray-600">First sent</dt>
+            <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+              First sent
+            </dt>
             <dd data-field="firstSentAt">{when(report.firstSentAt)}</dd>
           </div>
           <div>
-            <dt className="text-sm text-gray-600">Last sent</dt>
+            <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+              Last sent
+            </dt>
             <dd data-field="lastSentAt">{when(report.lastSentAt)}</dd>
           </div>
           {report.emailStatus === "failed" && report.emailError && (
             <div>
-              <dt className="text-sm text-gray-600">Last error</dt>
-              <dd className="text-red-800" data-field="emailError">
+              <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                Last error
+              </dt>
+              <dd className="font-mono text-sm text-red-700" data-field="emailError">
                 {report.emailError}
               </dd>
             </div>
@@ -122,7 +135,7 @@ export function ReportDetailView({ id }: { id: string }) {
 
       <ReportFields data={report.formData} />
 
-      <section className="grid grid-cols-1 gap-6 landscape:grid-cols-2">
+      <section className="card grid grid-cols-1 gap-6 p-5 landscape:grid-cols-2">
         {[
           {
             label: `Inspected By — ${report.formData.inspectedBy}`,
@@ -131,12 +144,12 @@ export function ReportDetailView({ id }: { id: string }) {
           { label: "Customer Signature", src: report.customerSignature },
         ].map((s) => (
           <figure key={s.label}>
-            <figcaption className="mb-1 font-medium">{s.label}</figcaption>
+            <figcaption className="mb-2 text-sm font-semibold text-slate-800">{s.label}</figcaption>
             {/* eslint-disable-next-line @next/next/no-img-element -- data URL from the API */}
             <img
               src={s.src}
               alt={s.label}
-              className="h-44 w-full rounded-md border border-gray-300 bg-white object-contain"
+              className="h-44 w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
             />
           </figure>
         ))}

@@ -19,17 +19,31 @@ const STEPS = ["Form", "Customer Email", "Review & Sign"] as const;
 
 function StepIndicator({ step }: { step: Step }) {
   return (
-    <ol className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm sm:text-base">
-      {STEPS.map((label, i) => (
-        <li
-          key={label}
-          aria-current={step === i + 1 ? "step" : undefined}
-          className="text-gray-500 aria-[current=step]:font-semibold aria-[current=step]:text-blue-900"
-        >
-          {i + 1} {label}
-          {i < STEPS.length - 1 && <span className="ml-4 text-gray-400">→</span>}
-        </li>
-      ))}
+    <ol className="card mb-6 flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 text-sm sm:text-base">
+      {STEPS.map((label, i) => {
+        const n = i + 1;
+        const state = n === step ? "current" : n < step ? "done" : "todo";
+        return (
+          <li
+            key={label}
+            aria-current={state === "current" ? "step" : undefined}
+            className={`flex items-center gap-2 ${state === "current" ? "font-semibold text-slate-900" : state === "done" ? "text-blue-800" : "text-slate-400"}`}
+          >
+            <span
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${state === "current" ? "bg-blue-700 text-white shadow-sm" : state === "done" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-500"}`}
+            >
+              {n}
+            </span>{" "}
+            <span>{label}</span>
+            {n < STEPS.length && (
+              <span
+                aria-hidden="true"
+                className="mx-1 hidden h-px w-6 bg-slate-300 sm:block md:w-12"
+              />
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -46,11 +60,14 @@ function ResumeDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-title"
-      className="mx-auto max-w-md rounded-lg border border-gray-300 bg-white p-6 shadow"
+      className="card mx-auto max-w-md p-6"
     >
-      <h2 id="resume-title" className="mb-4 text-lg font-semibold">
+      <h2 id="resume-title" className="text-lg font-semibold text-slate-900">
         Continue the report in progress?
       </h2>
+      <p className="mt-1 mb-5 text-sm text-slate-500">
+        A report you started on this device was not sent yet.
+      </p>
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onDiscard} className="btn-secondary">
           Discard
@@ -111,7 +128,7 @@ export function NewReport() {
     if (state.phase === "editing" && state.dirty) saveDraft(state.draft);
   }, [state]);
 
-  if (state.phase === "loading") return <p className="text-gray-600">Loading…</p>;
+  if (state.phase === "loading") return <p className="text-slate-500">Loading…</p>;
 
   if (state.phase === "resume") {
     return (
@@ -135,7 +152,7 @@ export function NewReport() {
   if (state.phase === "result") {
     return (
       <div>
-        <h1 className="mb-4 text-2xl font-semibold">New Report</h1>
+        <h1 className="mb-4 text-2xl font-semibold tracking-tight text-slate-900">New Report</h1>
         <ResultScreen
           result={state.result}
           retrying={!!state.sending}
@@ -161,7 +178,7 @@ export function NewReport() {
 
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-semibold">New Report</h1>
+      <h1 className="mb-4 text-2xl font-semibold tracking-tight text-slate-900">New Report</h1>
       <StepIndicator step={draft.step} />
       {draft.step === 1 && (
         <FormStep
