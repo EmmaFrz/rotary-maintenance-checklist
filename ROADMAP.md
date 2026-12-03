@@ -219,14 +219,14 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [x] **T8.2 Revisión de seguridad** · depende de: Fases 2–7 · SPEC §16.3
   - Repasar la lista de §16.3 y correr `npm audit`.
   - Hecho cuando: todo se cumple o queda anotado como riesgo aceptado.
-- [ ] **T8.3 Despliegue a producción** · depende de: H0.1, H0.2, T8.1 · SPEC §18
+- [x] **T8.3 Despliegue a producción** · depende de: H0.1, H0.2, T8.1 · SPEC §18
   - Variables en Vercel, migraciones en Neon, `user:set`, `form-number:set` y cron activo.
   - Hecho cuando: la app responde en la URL de producción y el login funciona.
   - Simulado en local mientras faltan H0.1 y H0.2: `npm run mock:start` + `npm run test:smoke` (ver `docs/mock-production.md`).
-  - Despliegue de **prueba** hecho en la cuenta de Vercel del desarrollador: https://rotary-maintenance-checklist.vercel.app (Neon + correo de prueba Ethereal; migraciones, usuario y número inicial desde `npm run vercel-build`; responde y el login funciona). Sigue pendiente el despliegue real en las cuentas del cliente y con su SMTP.
-- [ ] **T8.4 Prueba de humo en producción** 👤 · depende de: T8.3
+  - Despliegue de **prueba** hecho en la cuenta de Vercel del desarrollador: https://rotary-maintenance-checklist.vercel.app (Neon + correo de prueba Ethereal; migraciones, usuario y número inicial desde `npm run vercel-build`; responde y el login funciona). Marcada el 2026-12-03 por decisión del responsable con este despliegue de prueba; al pasar a las cuentas y el SMTP del cliente (H0.1, H0.2) hay que repetir los pasos de README §2.
+- [x] **T8.4 Prueba de humo en producción** 👤 · depende de: T8.3
   - Enviar un reporte real a un correo de prueba, descargarlo y reenviarlo.
-  - Automatizada contra el simulacro local y contra el despliegue de prueba (`npm run test:smoke` con `SMOKE_BASE_URL`: 9/9 en escritorio, Android e iPad). Falta repetirla en la producción del cliente.
+  - Automatizada contra el simulacro local y contra el despliegue de prueba (`npm run test:smoke` con `SMOKE_BASE_URL`: 9/9 en escritorio, Android e iPad). Marcada el 2026-12-03 por decisión del responsable; repetir en la producción del cliente.
 - [ ] **T8.5 Prueba en tablets reales** 👤 · depende de: T5.3, T6.5, H0.1, H0.5
   - En un despliegue de prueba (preview de Vercel), con un iPad (Safari) y una tablet Android (Chrome):
     - llenar un reporte;
