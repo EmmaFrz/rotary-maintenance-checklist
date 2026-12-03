@@ -2,7 +2,7 @@
 
 Web app that replaces the paper "Maintenance Checklist – ROTARY" form. The technician fills it in on a tablet, the technician and the customer sign on screen, and the app emails a PDF that looks like the paper form to the customer, with a copy to the company. Reports stay on the Dashboard for 90 days.
 
-- Technical spec: [SPEC.md](SPEC.md) · Task plan: [ROADMAP.md](ROADMAP.md) · Security review: [docs/security-review.md](docs/security-review.md)
+- Technical spec: [SPEC.md](SPEC.md) · Task plan: [ROADMAP.md](ROADMAP.md) · Security review: [docs/security-review.md](docs/security-review.md) · Try it locally as in production: [docs/mock-production.md](docs/mock-production.md)
 - Stack: Next.js (App Router) + TypeScript, PostgreSQL (Neon in production) with Drizzle, pdf-lib, nodemailer (SMTP), hosted on Vercel.
 
 ---

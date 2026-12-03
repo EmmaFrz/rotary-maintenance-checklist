@@ -222,8 +222,10 @@ Fase 1 Fundaciones ─┬─ Pista A: Fase 2  Login y sesión ──────
 - [ ] **T8.3 Despliegue a producción** · depende de: H0.1, H0.2, T8.1 · SPEC §18
   - Variables en Vercel, migraciones en Neon, `user:set`, `form-number:set` y cron activo.
   - Hecho cuando: la app responde en la URL de producción y el login funciona.
+  - Simulado en local mientras faltan H0.1 y H0.2: `npm run mock:start` + `npm run test:smoke` (ver `docs/mock-production.md`). Sigue pendiente el despliegue real.
 - [ ] **T8.4 Prueba de humo en producción** 👤 · depende de: T8.3
   - Enviar un reporte real a un correo de prueba, descargarlo y reenviarlo.
+  - Automatizada contra el simulacro local (`npm run test:smoke`: 9/9 en escritorio, Android e iPad). Falta repetirla en la URL de producción.
 - [ ] **T8.5 Prueba en tablets reales** 👤 · depende de: T5.3, T6.5, H0.1, H0.5
   - En un despliegue de prueba (preview de Vercel), con un iPad (Safari) y una tablet Android (Chrome):
     - llenar un reporte;

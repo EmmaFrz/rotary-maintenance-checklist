@@ -15,7 +15,10 @@
     "db:migrate": "drizzle-kit migrate",
     "user:set": "tsx scripts/set-user.ts",
     "form-number:set": "tsx scripts/set-form-number.ts",
-    "pdf:sample": "tsx scripts/pdf-sample.ts"
+    "pdf:sample": "tsx scripts/pdf-sample.ts",
+    "mock:setup": "tsx scripts/mock-setup.ts",
+    "mock:start": "tsx scripts/mock-start.ts",
+    "test:smoke": "playwright test -c playwright.smoke.config.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
