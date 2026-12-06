@@ -6,6 +6,8 @@
 //   BOOTSTRAP_USERNAME + BOOTSTRAP_PASSWORD  → same as `npm run user:set`
 //   BOOTSTRAP_FORM_NUMBER                    → same as `npm run form-number:set`, only while
 //                                              the database has no reports yet
+//   REMOVE_USERNAME + REASSIGN_REPORTS_TO    → deletes that user after moving its reports to
+//                                              the other user (does nothing once it is gone)
 import { execSync } from "node:child_process";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -32,7 +34,15 @@ async function main() {
     await setNextFormNumber(Number(BOOTSTRAP_FORM_NUMBER));
     console.log(`First form number set to ${BOOTSTRAP_FORM_NUMBER}.`);
   }
-  if (BOOTSTRAP_USERNAME || BOOTSTRAP_FORM_NUMBER) {
+  const { REMOVE_USERNAME, REASSIGN_REPORTS_TO } = process.env;
+  if (REMOVE_USERNAME && REASSIGN_REPORTS_TO) {
+    const { removeUser } = await import("@/lib/db/queries");
+    const removed = await removeUser(REMOVE_USERNAME, REASSIGN_REPORTS_TO);
+    console.log(
+      removed ? "User removed; its reports were reassigned." : "User to remove not found.",
+    );
+  }
+  if (BOOTSTRAP_USERNAME || BOOTSTRAP_FORM_NUMBER || REMOVE_USERNAME) {
     const { pool: appPool } = await import("@/lib/db/client");
     await appPool.end();
   }
