@@ -66,6 +66,24 @@ export async function getRecentReportPdf(id: string) {
   return found ?? null;
 }
 
+/**
+ * Deletes a user, first moving its reports to `reassignTo` (reports must keep a creator).
+ * Returns false if the user does not exist.
+ */
+export async function removeUser(username: string, reassignTo: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [user] = await tx.select().from(users).where(eq(users.username, username));
+    if (!user) return false;
+    const [target] = await tx.select().from(users).where(eq(users.username, reassignTo));
+    if (!target || target.id === user.id) {
+      throw new Error(`Cannot reassign reports to "${reassignTo}": user not found.`);
+    }
+    await tx.update(reports).set({ createdBy: target.id }).where(eq(reports.createdBy, user.id));
+    await tx.delete(users).where(eq(users.id, user.id));
+    return true;
+  });
+}
+
 /** Creates the user, or replaces its password and clears any login lock. */
 export async function upsertUser(username: string, passwordHash: string) {
   await db

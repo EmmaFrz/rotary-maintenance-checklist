@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db, pool } from "@/lib/db/client";
 import { reports, users } from "@/lib/db/schema";
-import { setNextFormNumber, upsertUser } from "@/lib/db/queries";
+import { removeUser, setNextFormNumber, upsertUser } from "@/lib/db/queries";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 beforeEach(async () => {
@@ -54,5 +54,37 @@ describe("setNextFormNumber", () => {
       inspector_signature, customer_signature, pdf, email_status, created_by)
       VALUES (gen_random_uuid(), 500, '{}', 'x@example.com', decode('00', 'hex'), decode('00', 'hex'), decode('00', 'hex'), 'sent', ${user.id})`);
     await expect(setNextFormNumber(500)).rejects.toThrow("must be greater than 500");
+  });
+});
+
+describe("removeUser", () => {
+  const userId = async (username: string) =>
+    (await db.select().from(users).where(eq(users.username, username)))[0]?.id;
+
+  it("moves the user's reports to another user, then deletes it", async () => {
+    await upsertUser("demo", "hash");
+    await upsertUser("admin", "hash");
+    const demoId = await userId("demo");
+    await db.execute(sql`INSERT INTO reports (submission_id, form_number, form_data, customer_email,
+      inspector_signature, customer_signature, pdf, email_status, created_by)
+      VALUES (gen_random_uuid(), 700, '{}', 'x@example.com', decode('00', 'hex'),
+        decode('00', 'hex'), decode('00', 'hex'), 'sent', ${demoId})`);
+
+    expect(await removeUser("demo", "admin")).toBe(true);
+    expect(await userId("demo")).toBeUndefined();
+    const [report] = await db.select().from(reports);
+    expect(report.createdBy).toBe(await userId("admin"));
+  });
+
+  it("does nothing when the user does not exist", async () => {
+    await upsertUser("admin", "hash");
+    expect(await removeUser("ghost", "admin")).toBe(false);
+  });
+
+  it("refuses to remove the user when the reports have nowhere to go", async () => {
+    await upsertUser("demo", "hash");
+    await expect(removeUser("demo", "nobody")).rejects.toThrow("user not found");
+    await expect(removeUser("demo", "demo")).rejects.toThrow("user not found");
+    expect(await userId("demo")).toBeDefined();
   });
 });
