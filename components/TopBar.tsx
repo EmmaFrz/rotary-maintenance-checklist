@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BrandMark } from "@/components/BrandMark";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { apiFetch } from "@/lib/api-client";
 import { useOnline } from "@/lib/hooks/use-online";
 
@@ -30,24 +30,24 @@ export function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 bg-slate-900 text-white shadow-md">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
         <div className="flex items-center gap-3">
-          <BrandMark />
-          <div className="leading-tight">
-            <span className="block text-base font-semibold tracking-tight">
+          <CompanyLogo priority className="w-40 sm:w-48" />
+          <div className="hidden border-l border-slate-200 pl-3 leading-tight sm:block">
+            <span className="block text-sm font-semibold tracking-tight text-slate-900">
               Maintenance Checklist
             </span>
-            <span className="block text-xs text-slate-400">Rotary compressors</span>
+            <span className="block text-xs text-slate-500">Rotary compressors</span>
           </div>
         </div>
-        <nav className="flex gap-1 rounded-xl bg-white/5 p-1">
+        <nav className="order-last flex w-full gap-1 rounded-xl bg-slate-100 p-1 sm:order-none sm:w-auto">
           {TABS.map((tab) => (
             <Link
               key={tab.href}
               href={tab.href}
               aria-current={tab.active(pathname) ? "page" : undefined}
-              className="btn min-h-10 text-slate-300 hover:bg-white/10 hover:text-white aria-[current=page]:bg-white aria-[current=page]:text-slate-900 aria-[current=page]:shadow-sm"
+              className="btn min-h-10 text-slate-600 hover:bg-white/70 hover:text-slate-900 aria-[current=page]:bg-white aria-[current=page]:text-slate-900 aria-[current=page]:shadow-sm"
             >
               {tab.label}
             </Link>
@@ -57,7 +57,7 @@ export function TopBar() {
           type="button"
           onClick={logOut}
           disabled={loggingOut}
-          className="btn ml-auto text-slate-300 ring-1 ring-white/15 ring-inset hover:bg-white/10 hover:text-white"
+          className="btn-secondary ml-auto"
         >
           Log out
         </button>

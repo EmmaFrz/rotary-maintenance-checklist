@@ -54,7 +54,10 @@ describe("proxy", () => {
     expect(unstable_doesMiddlewareMatch({ config, nextConfig, url: "/_next/static/a.js" })).toBe(
       false,
     );
+    expect(unstable_doesMiddlewareMatch({ config, nextConfig, url: "/logo.png" })).toBe(false);
+    expect(unstable_doesMiddlewareMatch({ config, nextConfig, url: "/reports/xpng" })).toBe(true);
     expect(unstable_doesMiddlewareMatch({ config, nextConfig, url: "/reports/new" })).toBe(true);
+    expect(unstable_doesMiddlewareMatch({ config, nextConfig, url: "/api/reports" })).toBe(true);
   });
 });
 

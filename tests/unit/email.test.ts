@@ -26,7 +26,7 @@ describe("buildReportEmail", () => {
         "Please find attached the maintenance checklist for the inspection performed on 12/02/2026",
         "(Atlas Copco GA37, S/N API123456).",
         "",
-        "If you have any questions, reply to this email or call us at 305-776-8556.",
+        "If you have any questions, reply to this email or call us at 561-213-7679.",
         "",
         "Thank you,",
         "Compressed Air Equipment and Parts, Inc.",

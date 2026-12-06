@@ -191,7 +191,9 @@ Un indicador muestra los pasos: 1 Form → 2 Customer Email → 3 Review & Sign.
 | cleanOilAirRadiator | Clean Oil Air Radiator | General Inspections | text | 20 | |
 | powerInput | Power Input | Electrical Inspection | text | 20 | |
 | voltageFullLoad | Voltage (Full Load) | Electrical Inspection | text | 15 | |
-| motorAmp | Motor Amp | Electrical Inspection | text | 15 | |
+| motorAmpL1 | Motor Amp L1 | Electrical Inspection | text | 10 | Un campo por línea (L1, L2, L3). En el PDF van en la misma fila: `Motor Amp L1 __ L2 __ L3 __` |
+| motorAmpL2 | Motor Amp L2 | Electrical Inspection | text | 10 | |
+| motorAmpL3 | Motor Amp L3 | Electrical Inspection | text | 10 | |
 | coolantType | Coolant Type | Diagnostic Inspections — Fluid | text | 30 | |
 | dewpoint | Dewpoint | Dryer Inspection | text | 15 | |
 | blowOutCondenserCoils | Blow out condenser coils | Dryer Inspection | text | 15 | |
@@ -257,9 +259,9 @@ De arriba hacia abajo, según la foto del formulario. El esquema abrevia algunos
 ```
 +--------------------------------------------------------------------------+
 |                                                         291052  (rojo)   |
-| [logo]  Compressed Air Equipment        Maintenance Checklist - ROTARY   |
-|         and Parts, Inc.                 ===============================  |
-|         Parts & Service!!!                                               |
+| [logo de la empresa]                    Maintenance Checklist - ROTARY   |
+|  (nombre y "Parts & Service!!!")        ===============================  |
+|                                     Ph. 561-213-7679 · www.caepinc.com   |
 | Date of Inspection: ___________         Brand & Model: ______________    |
 | Customer Name:      ___________         Serial No:     ______________    |
 | Customer Address:   ___________                                          |
@@ -269,7 +271,7 @@ De arriba hacia abajo, según la foto del formulario. El esquema abrevia algunos
 | | General Inspections            | Electrical Inspection   POWER INPUT | |
 | | Total Running Hours     _____  |                              _____  | |
 | | Press (Off Line/On Line) __/__ | Voltage (Full Load)          _____  | |
-| | Airend Discharge Temp.  _____  | Motor Amp                    _____  | |
+| | Airend Discharge Temp.  _____  | Motor Amp  L1 ___ L2 ___ L3 ___     | |
 | | Oil Filter Press Drop   _____  |-------------------------------------| |
 | | Separator Press Drop    _____  | Diagnostic Inspections              | |
 | | Inlet Air Filter        _____  | FLUID                               | |
@@ -293,19 +295,19 @@ De arriba hacia abajo, según la foto del formulario. El esquema abrevia algunos
 | Inspected By: [firma técnico]          Customer Signature: [firma]       |
 |               {nombre}                                                   |
 |                                                                          |
-| By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 305-776-8556 |
+| By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 561-213-7679 · www.caepinc.com |
 +--------------------------------------------------------------------------+
 ```
 
 Los textos fijos son iguales a los del papel, con dos correcciones (PROVISIONAL):
 
-- "Compressed Air Equipment and Parts, Inc." y "Parts & Service!!!" (en cursiva).
+- Membrete: el logo de la empresa (`lib/pdf/assets/logo.png`, que ya incluye "Compressed Air Equipment and Parts, Inc." y "Parts & Service!!!") y, bajo el título, "Ph. 561-213-7679 · www.caepinc.com".
 - "Maintenance Checklist - ROTARY", en negrita y subrayado.
 - "NOTE:", "Oil Filter Press Drop (PSI) Greater than 25 psi (CHANGE)" y "Separator Press Drop (PSI) Greater than 9-12 psi (CHANGE)". En el papel falta el ")" después de "(PSI" en la segunda línea; aquí se corrige.
 - "Inspected By :". El papel dice "Inspectied"; aquí se corrige.
-- Pie: "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 305-776-8556".
+- Pie: "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 561-213-7679 · www.caepinc.com".
 
-Logo: por ahora no hay. Se reserva su espacio a la izquierda del nombre de la empresa, sin dibujar nada. Si existe `lib/pdf/assets/logo.png`, se dibuja en ese espacio, escalado y sin deformarse.
+Logo: entregado por el cliente (2026-12-06). Se dibuja arriba a la izquierda como membrete, escalado y sin deformarse. El mismo logo aparece en la web (barra superior y login, `public/logo.png`).
 
 ### 10.3 Ajuste del texto
 
@@ -342,7 +344,7 @@ Hello,
 Please find attached the maintenance checklist for the inspection performed on {MM/DD/YYYY}
 ({brandModel}, S/N {serialNo}).
 
-If you have any questions, reply to this email or call us at 305-776-8556.
+If you have any questions, reply to this email or call us at 561-213-7679.
 
 Thank you,
 Compressed Air Equipment and Parts, Inc.
@@ -613,7 +615,7 @@ Las constantes de negocio van en `lib/business-rules.ts`, no en variables de ent
 | P4 | Cuenta de correo de envío: proveedor (Gmail/Workspace, Microsoft 365 u otro) y credenciales | Mailpit en local | Sí, para producción |
 | P5 | Dirección de correo de la empresa para la copia | — | Sí, para producción |
 | P6 | Texto y asunto del correo | El de §11 | No |
-| P7 | Archivo original o escaneo nítido del formulario, y logo | Se redibuja desde la foto, sin logo | No |
+| P7 | Archivo original o escaneo nítido del formulario, y logo | Se redibuja desde la foto. Logo recibido el 2026-12-06 | No |
 | P8 | Presupuesto mensual, plan de hosting y dominio propio | Vercel + Neon, con la dirección `*.vercel.app` | Sí, para producción |
 | P9 | Acceso del desarrollador: ¿solo a las cuentas o también un segundo usuario en la app? | Solo a las cuentas | No |
 

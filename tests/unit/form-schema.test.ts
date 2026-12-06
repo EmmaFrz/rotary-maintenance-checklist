@@ -16,9 +16,15 @@ const errorsFor = (data: Record<string, string>) => {
 };
 
 describe("FORM_FIELDS", () => {
-  it("defines the 29 fields of SPEC 6 with unique ids", () => {
-    expect(FORM_FIELDS).toHaveLength(29);
-    expect(new Set(FORM_FIELDS.map((f) => f.id)).size).toBe(29);
+  it("defines the 31 fields of SPEC 6 with unique ids", () => {
+    expect(FORM_FIELDS).toHaveLength(31);
+    expect(new Set(FORM_FIELDS.map((f) => f.id)).size).toBe(31);
+  });
+
+  it("has one Motor Amp field per line (L1, L2, L3)", () => {
+    const amps = FORM_FIELDS.filter((f) => f.id.startsWith("motorAmp"));
+    expect(amps.map((f) => f.label)).toEqual(["Motor Amp L1", "Motor Amp L2", "Motor Amp L3"]);
+    expect(amps.every((f) => f.section === "Electrical Inspection")).toBe(true);
   });
 });
 
@@ -31,7 +37,7 @@ describe("formDataSchema", () => {
   it("requires every field, including whitespace-only values", () => {
     const empty = Object.fromEntries(FORM_FIELDS.map((f) => [f.id, "   "]));
     const errors = errorsFor(empty);
-    expect(Object.keys(errors)).toHaveLength(29);
+    expect(Object.keys(errors)).toHaveLength(FORM_FIELDS.length);
     expect(errors.customerName).toBe("Required");
     expect(errorsFor({}).comments).toBeDefined();
   });

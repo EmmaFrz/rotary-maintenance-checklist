@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
+import { FORM_FIELDS } from "@/lib/form-schema";
 import { downloadAttachment, waitForMessagesTo } from "../fixtures/mailpit";
 import {
   E2E_LOCK_USERNAME,
@@ -100,7 +101,7 @@ test("AC-03 without a session pages redirect to login and APIs answer 401", asyn
 test("AC-04 step 1 cannot continue with empty fields and marks each one", async ({ page }) => {
   await logIn(page, "/reports/new");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator("[aria-invalid=true]")).toHaveCount(28); // date is prefilled
+  await expect(page.locator("[aria-invalid=true]")).toHaveCount(FORM_FIELDS.length - 1); // date is prefilled
   await expect(step(page)).toHaveText(/1 Form/);
 });
 
@@ -283,7 +284,7 @@ test("AC-14 the detail shows all data and signatures with no way to edit", async
   const report = await createReport(page, { serialNo: "SN-AC14" });
   await page.goto(`/reports/${report.id}`);
   await expect(page.locator("[data-field=serialNo]")).toHaveText("SN-AC14");
-  await expect(page.locator("[data-field]")).toHaveCount(29 + 5); // fields + email data
+  await expect(page.locator("[data-field]")).toHaveCount(FORM_FIELDS.length + 5); // fields + email data
   await expect(page.getByRole("img", { name: "Customer Signature" })).toBeVisible();
   await expect(page.locator("main input, main textarea, main select")).toHaveCount(0);
 });

@@ -74,6 +74,8 @@ If a variable is missing or invalid, the app refuses to start, and the deploymen
 
 ### Change the email account
 
+Step-by-step guide in Spanish for a non-technical person, using a free Gmail account and an app password: [docs/configurar-correo-gmail.md](docs/configurar-correo-gmail.md).
+
 1. Get the new account's SMTP settings from the email provider (server, port, TLS, user and password, or an "app password").
 2. In Vercel, update `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and, if the address changes, `MAIL_FROM` and `COMPANY_EMAIL`. Then **Redeploy**.
 3. Send a test report to yourself. If it shows as **Failed**, the Dashboard detail shows a short error code (for example `EAUTH` = wrong user or password, `ESOCKET`/`ETIMEDOUT` = wrong server, port or TLS setting). Fix the values, redeploy and use **Resend**.
