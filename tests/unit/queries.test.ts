@@ -2,7 +2,12 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db, pool } from "@/lib/db/client";
 import { reports, users } from "@/lib/db/schema";
-import { removeUser, setNextFormNumber, upsertUser } from "@/lib/db/queries";
+import {
+  deleteReportsCreatedBefore,
+  removeUser,
+  setNextFormNumber,
+  upsertUser,
+} from "@/lib/db/queries";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 beforeEach(async () => {
@@ -86,5 +91,26 @@ describe("removeUser", () => {
     await expect(removeUser("demo", "nobody")).rejects.toThrow("user not found");
     await expect(removeUser("demo", "demo")).rejects.toThrow("user not found");
     expect(await userId("demo")).toBeDefined();
+  });
+});
+
+describe("deleteReportsCreatedBefore", () => {
+  it("deletes only the reports created before the cutoff", async () => {
+    await upsertUser("admin", "hash");
+    const [admin] = await db.select().from(users);
+    for (const [n, age] of [
+      [801, "2 days"],
+      [802, "1 hour"],
+      [803, "0 seconds"],
+    ] as const) {
+      await db.execute(sql`INSERT INTO reports (submission_id, form_number, form_data, customer_email,
+        inspector_signature, customer_signature, pdf, email_status, created_by, created_at)
+        VALUES (gen_random_uuid(), ${n}, '{}', 'x@example.com', decode('00', 'hex'),
+          decode('00', 'hex'), decode('00', 'hex'), 'sent', ${admin.id}, now() - ${age}::interval)`);
+    }
+    const cutoff = new Date(Date.now() - 30 * 60 * 1000); // 30 minutes ago
+    expect(await deleteReportsCreatedBefore(cutoff)).toBe(2);
+    const left = await db.select({ n: reports.formNumber }).from(reports);
+    expect(left.map((r) => r.n)).toEqual([803]);
   });
 });

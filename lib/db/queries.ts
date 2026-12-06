@@ -66,6 +66,15 @@ export async function getRecentReportPdf(id: string) {
   return found ?? null;
 }
 
+/** Deletes every report created before `cutoff` (e.g. test data before go-live). */
+export async function deleteReportsCreatedBefore(cutoff: Date): Promise<number> {
+  const deleted = await db
+    .delete(reports)
+    .where(lt(reports.createdAt, cutoff))
+    .returning({ id: reports.id });
+  return deleted.length;
+}
+
 /**
  * Deletes a user, first moving its reports to `reassignTo` (reports must keep a creator).
  * Returns false if the user does not exist.
