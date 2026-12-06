@@ -1,4 +1,4 @@
-import { COMPANY_TAGLINE, PDF_FOOTER } from "@/lib/business-rules";
+import { COMPANY_CONTACT, PDF_FOOTER } from "@/lib/business-rules";
 import { FORM_FIELDS, type FieldId } from "@/lib/form-schema";
 
 // Letter page, drawn top-down: every `y` here is the distance from the TOP edge in points.
@@ -84,18 +84,16 @@ function row(
   blank(id, x + labelW, y, right - x - labelW);
 }
 
-// ---- Header: number, logo space, company, title -------------------------------------------
+// ---- Letterhead: number, company logo, title, contact -------------------------------------
 export const FORM_NUMBER = { x: RIGHT, y: 36, size: 16 };
-export const LOGO_BOX = { x: MARGIN, y: 46, w: 60, h: 60 };
-
-text("Compressed Air Equipment", 104, 64, { size: 13, font: "bold" });
-text("and Parts, Inc.", 104, 80, { size: 13, font: "bold" });
-text(COMPANY_TAGLINE, 104, 98, { size: 11, font: "italic" });
+// lib/pdf/assets/logo.png carries the company name and "Parts & Service!!!" (about 5.3:1).
+export const LOGO_BOX = { x: MARGIN, y: 46, w: 270, h: 52 };
 
 const TITLE_X = 330;
 text("Maintenance Checklist - ROTARY", TITLE_X, 72, { size: 15, font: "bold" });
 hline(TITLE_X, RIGHT, 76, 1);
 hline(TITLE_X, RIGHT, 79, 1);
+text(COMPANY_CONTACT, RIGHT, 96, { align: "right" });
 
 // ---- Customer and machine -----------------------------------------------------------------
 const HDR_LABEL_W = 104;
@@ -155,7 +153,15 @@ text("Electrical Inspection", R, BOX_TOP + 14, { size: 11, font: "bold" });
 text("POWER INPUT", R_RIGHT, BOX_TOP + 14, { align: "right" });
 blank("powerInput", R_VALUE_X, BOX_TOP + 32, R_RIGHT - R_VALUE_X);
 row("voltageFullLoad", R, BOX_TOP + 50, R_VALUE_X - R, R_RIGHT);
-row("motorAmp", R, BOX_TOP + 68, R_VALUE_X - R, R_RIGHT);
+// Motor Amp: one blank per line, as on paper: "Motor Amp  L1 ___  L2 ___  L3 ___"
+text("Motor Amp", R, BOX_TOP + 68);
+const AMP_START = R + 52;
+const AMP_SEG = (R_RIGHT - AMP_START) / 3;
+(["motorAmpL1", "motorAmpL2", "motorAmpL3"] as const).forEach((id, k) => {
+  const x = AMP_START + k * AMP_SEG;
+  text(`L${k + 1}`, x, BOX_TOP + 68);
+  blank(id, x + 12, BOX_TOP + 68, AMP_SEG - 16);
+});
 hline(MID, RIGHT, BOX_TOP + 76);
 
 text("Diagnostic Inspections", R, BOX_TOP + 90, { size: 11, font: "bold" });

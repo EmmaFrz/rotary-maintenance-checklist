@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { BrandMark } from "@/components/BrandMark";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { COMPANY_NAME } from "@/lib/business-rules";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/next-path";
@@ -22,7 +22,7 @@ export default async function LoginPage({
       <div className="w-full max-w-sm">
         <div className="card p-7 shadow-xl">
           <div className="mb-6 flex flex-col items-center text-center">
-            <BrandMark className="mb-4 h-12 w-12" />
+            <CompanyLogo priority className="mb-5 w-64" />
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               Maintenance Checklist
             </h1>

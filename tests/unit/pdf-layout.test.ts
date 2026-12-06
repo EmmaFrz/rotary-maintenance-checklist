@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { generateReportPdf, pdfFileName } from "@/lib/pdf/generate";
+import { generateReportPdf, pdfFileName, planReportPdf } from "@/lib/pdf/generate";
 import { STATIC_ITEMS, VALUE_BOXES } from "@/lib/pdf/layout";
 import { FORM_FIELDS } from "@/lib/form-schema";
 import { validFormData } from "../fixtures/report";
@@ -10,9 +10,6 @@ const staticTexts = STATIC_ITEMS.flatMap((i) => (i.kind === "text" ? [i.text] : 
 
 describe("PDF layout", () => {
   it.each([
-    "Compressed Air Equipment",
-    "and Parts, Inc.",
-    "Parts & Service!!!",
     "Maintenance Checklist - ROTARY",
     "General Inspections",
     "Electrical Inspection",
@@ -27,9 +24,33 @@ describe("PDF layout", () => {
     "Comments",
     "Inspected By :",
     "Customer Signature:",
-    "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 305-776-8556",
+    "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 561-213-7679 · www.caepinc.com",
+    "Ph. 561-213-7679 · www.caepinc.com",
   ])("prints the fixed text %j", (text) => {
     expect(staticTexts).toContain(text);
+  });
+
+  it("prints Motor Amp with one blank per line", () => {
+    expect(staticTexts).toEqual(expect.arrayContaining(["Motor Amp", "L1", "L2", "L3"]));
+    const [l1, l2, l3] = ["motorAmpL1", "motorAmpL2", "motorAmpL3"] as const;
+    expect(VALUE_BOXES[l1].y).toBe(VALUE_BOXES[l2].y);
+    expect(VALUE_BOXES[l2].x).toBeGreaterThan(VALUE_BOXES[l1].x + VALUE_BOXES[l1].w);
+    expect(VALUE_BOXES[l3].x).toBeGreaterThan(VALUE_BOXES[l2].x + VALUE_BOXES[l2].w);
+  });
+
+  it("puts the company logo in the letterhead", async () => {
+    const { ops } = await planReportPdf({
+      formNumber: 1,
+      formData: validFormData(),
+      inspectorSignature: signaturePng(),
+      customerSignature: signaturePng(),
+    });
+    const logo = ops.find((o) => o.kind === "image" && o.image === "logo");
+    expect(logo).toMatchObject({ kind: "image", x: 36 });
+    if (logo?.kind === "image") {
+      expect(logo.y).toBeLessThan(110);
+      expect(logo.w / logo.h).toBeGreaterThan(5);
+    }
   });
 
   it("has a place for every form field", () => {

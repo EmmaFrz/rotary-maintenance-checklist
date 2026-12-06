@@ -14,11 +14,11 @@ export const LOGIN_LOCK_MINUTES = 15;
 export const APP_TIMEZONE = "America/New_York";
 
 export const COMPANY_NAME = "Compressed Air Equipment and Parts, Inc.";
-export const COMPANY_TAGLINE = "Parts & Service!!!";
 export const COMPANY_CITY = "Boca Raton, FL";
-export const COMPANY_PHONE = "305-776-8556";
-export const PDF_FOOTER =
-  "By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, Ph. 305-776-8556";
+export const COMPANY_PHONE = "561-213-7679";
+export const COMPANY_WEBSITE = "www.caepinc.com";
+export const COMPANY_CONTACT = `Ph. ${COMPANY_PHONE} · ${COMPANY_WEBSITE}`;
+export const PDF_FOOTER = `By: Compressed Air Equipment and Parts Inc, Boca Raton Fl, ${COMPANY_CONTACT}`;
 
 // PDF (SPEC 10)
 export const PDF_VALUE_COLOR = "#1F3A93"; // PROVISIONAL: values in dark blue, like handwriting
