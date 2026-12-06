@@ -8,6 +8,8 @@
 //                                              the database has no reports yet
 //   REMOVE_USERNAME + REASSIGN_REPORTS_TO    → deletes that user after moving its reports to
 //                                              the other user (does nothing once it is gone)
+//   DELETE_REPORTS_CREATED_BEFORE=<ISO time> → deletes reports created before that moment
+//                                              (test data); never touches later reports
 import { execSync } from "node:child_process";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -42,7 +44,21 @@ async function main() {
       removed ? "User removed; its reports were reassigned." : "User to remove not found.",
     );
   }
-  if (BOOTSTRAP_USERNAME || BOOTSTRAP_FORM_NUMBER || REMOVE_USERNAME) {
+  const { DELETE_REPORTS_CREATED_BEFORE } = process.env;
+  if (DELETE_REPORTS_CREATED_BEFORE) {
+    const cutoff = new Date(DELETE_REPORTS_CREATED_BEFORE);
+    if (Number.isNaN(cutoff.getTime()))
+      throw new Error("DELETE_REPORTS_CREATED_BEFORE is not a date.");
+    const { deleteReportsCreatedBefore } = await import("@/lib/db/queries");
+    const n = await deleteReportsCreatedBefore(cutoff);
+    console.log(`Deleted ${n} reports created before ${cutoff.toISOString()}.`);
+  }
+  if (
+    BOOTSTRAP_USERNAME ||
+    BOOTSTRAP_FORM_NUMBER ||
+    REMOVE_USERNAME ||
+    DELETE_REPORTS_CREATED_BEFORE
+  ) {
     const { pool: appPool } = await import("@/lib/db/client");
     await appPool.end();
   }
