@@ -53,7 +53,7 @@ describe("GET /api/cron/purge", () => {
   it("deletes only reports older than 90 days", async () => {
     const res = await purge(`Bearer ${process.env.CRON_SECRET}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ deleted: 2 });
+    expect(await res.json()).toEqual({ deleted: 2, deletedDrafts: 0 });
     const left = await db.select({ n: reports.formNumber }).from(reports);
     expect(left.map((r) => r.n).sort()).toEqual([3, 4]);
   });

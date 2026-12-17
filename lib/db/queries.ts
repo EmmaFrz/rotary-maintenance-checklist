@@ -1,7 +1,8 @@
 import { and, desc, eq, gte, lt, max, sql } from "drizzle-orm";
 import { RETENTION_DAYS } from "@/lib/business-rules";
 import { db } from "./client";
-import { reports, users, type NewReport } from "./schema";
+import type { FormData } from "@/lib/form-schema";
+import { drafts, reports, users, type NewReport } from "./schema";
 
 const retentionCutoff = sql`now() - make_interval(days => ${RETENTION_DAYS})`;
 
@@ -14,6 +15,15 @@ export async function purgeExpiredReports(): Promise<number> {
     .delete(reports)
     .where(lt(reports.createdAt, retentionCutoff))
     .returning({ id: reports.id });
+  return deleted.length;
+}
+
+/** Deletes drafts not saved for RETENTION_DAYS. */
+export async function purgeExpiredDrafts(): Promise<number> {
+  const deleted = await db
+    .delete(drafts)
+    .where(lt(drafts.updatedAt, retentionCutoff))
+    .returning({ id: drafts.id });
   return deleted.length;
 }
 
@@ -88,6 +98,7 @@ export async function removeUser(username: string, reassignTo: string): Promise<
       throw new Error(`Cannot reassign reports to "${reassignTo}": user not found.`);
     }
     await tx.update(reports).set({ createdBy: target.id }).where(eq(reports.createdBy, user.id));
+    await tx.update(drafts).set({ createdBy: target.id }).where(eq(drafts.createdBy, user.id));
     await tx.delete(users).where(eq(users.id, user.id));
     return true;
   });
@@ -133,14 +144,71 @@ export async function nextFormNumber(): Promise<number> {
   return Number(result.rows[0].n);
 }
 
-/** Inserts the report, or returns null if its submissionId already exists. */
+/**
+ * Inserts the report and deletes its draft (same id as the submissionId), or returns null
+ * if its submissionId already exists.
+ */
 export async function insertReport(report: NewReport) {
-  const [inserted] = await db
-    .insert(reports)
-    .values(report)
-    .onConflictDoNothing({ target: reports.submissionId })
-    .returning(summaryColumns);
-  return inserted ?? null;
+  return db.transaction(async (tx) => {
+    const [inserted] = await tx
+      .insert(reports)
+      .values(report)
+      .onConflictDoNothing({ target: reports.submissionId })
+      .returning(summaryColumns);
+    if (inserted) await tx.delete(drafts).where(eq(drafts.id, report.submissionId));
+    return inserted ?? null;
+  });
+}
+
+const draftColumns = {
+  id: drafts.id,
+  formData: drafts.formData,
+  customerEmail: drafts.customerEmail,
+  createdAt: drafts.createdAt,
+  updatedAt: drafts.updatedAt,
+};
+
+const draftWithinRetention = gte(drafts.updatedAt, retentionCutoff);
+
+/** Drafts saved in the last RETENTION_DAYS, most recently saved first. */
+export async function listRecentDrafts() {
+  return db
+    .select(draftColumns)
+    .from(drafts)
+    .where(draftWithinRetention)
+    .orderBy(desc(drafts.updatedAt));
+}
+
+export async function getRecentDraft(id: string) {
+  const [found] = await db
+    .select(draftColumns)
+    .from(drafts)
+    .where(and(eq(drafts.id, id), draftWithinRetention));
+  return found ?? null;
+}
+
+/**
+ * Creates or replaces the draft `id`. Returns null when a report with that submissionId
+ * was already submitted (the draft is finished and must not come back).
+ */
+export async function upsertDraft(
+  id: string,
+  values: { formData: FormData; customerEmail: string },
+  createdBy: string,
+) {
+  if (await findReportBySubmissionId(id)) return null;
+  const [saved] = await db
+    .insert(drafts)
+    .values({ id, ...values, createdBy })
+    .onConflictDoUpdate({ target: drafts.id, set: { ...values, updatedAt: sql`now()` } })
+    .returning(draftColumns);
+  return saved;
+}
+
+/** Deletes the draft; false if it did not exist. */
+export async function deleteDraft(id: string): Promise<boolean> {
+  const deleted = await db.delete(drafts).where(eq(drafts.id, id)).returning({ id: drafts.id });
+  return deleted.length > 0;
 }
 
 /**

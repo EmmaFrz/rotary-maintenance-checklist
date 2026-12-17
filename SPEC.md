@@ -83,13 +83,13 @@ Toda la interfaz va en inglés. Se diseña primero para tablet (vertical y horiz
 
 ### 4.3 Dashboard — `/`
 
-- Lista de los reportes de los últimos 90 días, del número más alto al más bajo.
-- Columnas (PROVISIONAL): Form No. · Date of Inspection · Customer Name · Brand & Model · Serial No. · Sent to (correo del cliente) · Status (Sent / Failed) · Last sent.
+- Lista de los reportes de los últimos 90 días, del número más alto al más bajo. Arriba van los **borradores** (§5.9), del guardado más reciente al más antiguo.
+- Columnas (PROVISIONAL): Form No. · Date of Inspection · Customer Name · Brand & Model · Serial No. · Sent to (correo del cliente) · Status (Draft / Sent / Failed) · Last sent. Un borrador no tiene Form No. todavía.
 - Todos los filtros funcionan **en el navegador**, sin volver a pedir datos al servidor:
   - un buscador de texto que busca en el número, en todos los campos del formulario y en el correo, sin distinguir mayúsculas;
   - un rango de fechas sobre Date of Inspection (desde / hasta);
-  - el estado: All, Sent o Failed.
-- Cada fila tiene **View** (abre el detalle), **Download PDF** y **Resend**.
+  - el estado: All, Draft, Sent o Failed.
+- Cada fila tiene **View** (abre el detalle), **Download PDF** y **Resend**. Un borrador tiene **Continue** (abre New Report con sus datos) y **Delete** (pide confirmación).
 - Texto fijo: "Reports are kept for 90 days."
 - Estados de la pantalla:
   - cargando;
@@ -148,7 +148,7 @@ Un indicador muestra los pasos: 1 Form → 2 Customer Email → 3 Review & Sign.
   - Mientras se llena, todo (paso, datos, correo, firmas y `submissionId`) se guarda en `localStorage`, con la clave `rotary-draft-v1`. Así no se pierde si vence la sesión, se recarga la página o se cierra el navegador.
   - Si al abrir New Report hay algo guardado, aparece el diálogo "Continue the report in progress?" con Continue y Discard.
   - Se borra cuando el servidor confirma que guardó el reporte, aunque haya fallado el correo.
-  - No aparece en el Dashboard.
+  - Esta copia del dispositivo no aparece en el Dashboard; para eso está "Save draft" (§5.9).
 - 5.7 El `submissionId` (UUID v4) se genera al empezar un reporte nuevo. Sirve para que no se dupliquen reportes si se toca dos veces Submit o se reintenta (§14).
 - 5.8 Al enviar, el servidor:
   1. valida la sesión y los datos (§6, §8);
@@ -161,6 +161,13 @@ Un indicador muestra los pasos: 1 Form → 2 Customer Email → 3 Review & Sign.
   8. responde con el id, el número y el estado.
 
   Si falla alguno de los pasos 1 a 5, no se guarda nada y se responde con error. Si falla el paso 6, el reporte queda guardado como `failed`.
+
+- 5.9 Borradores en el servidor (pedido del cliente: atender varios motores y firmar todo al final):
+  - En cualquier paso de New Report, **Save draft** guarda en el servidor los datos y el correo, aunque estén incompletos (solo se limitan los largos). Las firmas **no** se guardan: se firman al continuar.
+  - El borrador usa como id el `submissionId` del reporte. Tras guardarlo se borra la copia del dispositivo y se puede empezar otro reporte.
+  - Desde el Dashboard, **Continue** abre `/reports/new?draft={id}` en el paso 1. Si el dispositivo ya tiene ese mismo reporte, se usa la copia del dispositivo (puede ser más nueva). Si tiene **otro** reporte sin guardar, aparece el diálogo "Another report is in progress" con "Save it as draft" y "Discard it".
+  - Al enviar el reporte, el borrador se borra en la misma transacción. Un borrador ya enviado no se puede volver a guardar (`409`).
+  - El número de formulario se asigna al enviar, no al guardar el borrador.
 
 ## 6. Campos del formulario
 
@@ -361,6 +368,7 @@ Boca Raton, FL
 - Una tarea programada llama cada día a `GET /api/cron/purge` (Vercel Cron, §18). La llamada necesita `Authorization: Bearer {CRON_SECRET}`; sin él, responde `401`.
 - Además, todas las consultas del dashboard y del detalle filtran `created_at >= now() - 90 días`, por si la tarea no se ejecutó.
 - Un reporte borrado ya no se puede ver, descargar ni reenviar (`404`).
+- Los borradores siguen la misma regla sobre `updated_at`: si no se guardan en 90 días, la tarea diaria los borra y el dashboard deja de mostrarlos.
 
 ## 13. Base de datos (PostgreSQL)
 
@@ -398,6 +406,15 @@ CREATE TABLE reports (
 );
 
 CREATE INDEX reports_created_at_idx ON reports (created_at);
+
+CREATE TABLE drafts (                              -- borradores (§5.9)
+  id                  uuid PRIMARY KEY,            -- el submissionId del reporte
+  form_data           jsonb NOT NULL,              -- puede estar incompleto
+  customer_email      text NOT NULL,
+  created_by          uuid NOT NULL REFERENCES users(id),
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  updated_at          timestamptz NOT NULL DEFAULT now()
+);
 ```
 
 - No hay tablas de clientes ni de equipos.
@@ -417,7 +434,11 @@ Todas las rutas necesitan sesión, salvo el login y el cron. Las entradas y resp
 | `GET /api/reports/[id]/pdf` | — | `200 application/pdf` con `Content-Disposition: attachment; filename="Maintenance-Checklist-{n}.pdf"` · `404` |
 | `POST /api/reports` | `{ submissionId, formData, customerEmail, inspectorSignature, customerSignature }` | `201 { id, formNumber, emailStatus }` · `200` con lo mismo si el `submissionId` ya existía (no se reenvía) · `400 { errors }` · `401` |
 | `POST /api/reports/[id]/resend` | — | `200 { emailStatus, sendCount, lastSentAt, emailError }` · `404` |
-| `GET /api/cron/purge` | header `Authorization: Bearer {CRON_SECRET}` | `200 { deleted }` · `401` |
+| `GET /api/drafts` | — | `200` con los borradores de los últimos 90 días, del guardado más reciente: `id, formData, customerEmail, createdAt, updatedAt` |
+| `GET /api/drafts/[id]` | — | `200` con lo mismo para un borrador · `404` |
+| `PUT /api/drafts/[id]` | `{ formData, customerEmail }` (campos vacíos permitidos) | `200` con el borrador · `400 { errors }` · `409` si ese reporte ya se envió |
+| `DELETE /api/drafts/[id]` | — | `204` · `404` |
+| `GET /api/cron/purge` | header `Authorization: Bearer {CRON_SECRET}` | `200 { deleted, deletedDrafts }` · `401` |
 
 - Las rutas que generan PDF o envían correo llevan `export const runtime = 'nodejs'` y `maxDuration` de 30 s o más.
 - `POST /api/reports` acepta cuerpos de hasta 2 MB.

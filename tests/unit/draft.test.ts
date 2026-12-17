@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DRAFT_KEY, clearDraft, loadDraft, newDraft, saveDraft } from "@/lib/draft/draft";
-import { FORM_FIELDS } from "@/lib/form-schema";
+import {
+  DRAFT_KEY,
+  clearDraft,
+  fromServerDraft,
+  loadDraft,
+  newDraft,
+  saveDraft,
+} from "@/lib/draft/draft";
+import { FORM_FIELDS, type FormData } from "@/lib/form-schema";
 
 class MemoryStorage implements Storage {
   private items = new Map<string, string>();
@@ -59,6 +66,27 @@ describe("draft", () => {
     expect(loadDraft(storage)).toBeNull();
     storage.setItem(DRAFT_KEY, JSON.stringify({ step: 2 }));
     expect(loadDraft(storage)).toBeNull();
+  });
+
+  it("opens a server draft on the form step, without signatures and with its id", () => {
+    const id = crypto.randomUUID();
+    const draft = fromServerDraft({
+      id,
+      formData: { customerName: "Acme" } as FormData,
+      customerEmail: "c@example.com",
+      createdAt: "2026-12-01T10:00:00Z",
+      updatedAt: "2026-12-01T10:00:00Z",
+    });
+    expect(draft).toMatchObject({
+      step: 1,
+      submissionId: id,
+      customerEmail: "c@example.com",
+      inspectorSignature: null,
+      customerSignature: null,
+    });
+    expect(draft.formData.customerName).toBe("Acme");
+    expect(draft.formData.serialNo).toBe(""); // fields missing in the saved draft
+    expect(Object.keys(draft.formData)).toHaveLength(FORM_FIELDS.length);
   });
 
   it("clears the saved draft", () => {

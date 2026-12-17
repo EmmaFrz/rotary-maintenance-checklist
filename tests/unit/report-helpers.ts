@@ -1,6 +1,6 @@
 import { createSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
-import { reports, users } from "@/lib/db/schema";
+import { drafts, reports, users } from "@/lib/db/schema";
 import { validFormData } from "../fixtures/report";
 import { signaturePng } from "../fixtures/pdf-samples";
 
@@ -9,6 +9,7 @@ export const toDataUrl = (png: Uint8Array) =>
 
 /** Empties the tables and creates the app user; returns a valid session cookie header. */
 export async function resetDbWithUser() {
+  await db.delete(drafts);
   await db.delete(reports);
   await db.delete(users);
   const [user] = await db.insert(users).values({ username: "tech", passwordHash: "x" }).returning();

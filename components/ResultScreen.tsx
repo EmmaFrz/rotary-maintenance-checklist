@@ -5,7 +5,8 @@ import Link from "next/link";
 export type SubmitResult =
   | { kind: "sent"; formNumber: number; customerEmail: string }
   | { kind: "emailFailed"; formNumber: number }
-  | { kind: "notSaved" };
+  | { kind: "notSaved" }
+  | { kind: "draftSaved" };
 
 interface ResultScreenProps {
   result: SubmitResult;
@@ -26,6 +27,26 @@ export function ResultScreen({ result, onNewReport, onTryAgain, retrying }: Resu
         <button type="button" onClick={onTryAgain} disabled={retrying} className="btn-primary">
           {retrying ? "Sending…" : "Try again"}
         </button>
+      </div>
+    );
+  }
+
+  if (result.kind === "draftSaved") {
+    return (
+      <div className="card max-w-2xl space-y-4 border-t-4 border-blue-500 p-6">
+        <h2 className="text-xl font-semibold text-blue-800">Draft saved</h2>
+        <p>
+          The report is in the Dashboard as a draft. Continue it from there at any time to finish
+          it, sign it and send it.
+        </p>
+        <div className="flex flex-wrap gap-2 pt-2">
+          <button type="button" onClick={onNewReport} className="btn-primary">
+            New Report
+          </button>
+          <Link href="/" className="btn-secondary">
+            Go to Dashboard
+          </Link>
+        </div>
       </div>
     );
   }

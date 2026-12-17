@@ -8,19 +8,53 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api-client";
 import { formatDateTimeUS, formatDateUS } from "@/lib/dates";
 import { FORM_FIELDS } from "@/lib/form-schema";
-import type { ReportListItem } from "@/lib/report-types";
+import type { DraftListItem, ReportListItem } from "@/lib/report-types";
 
 type Load =
-  { state: "loading" } | { state: "error" } | { state: "ready"; reports: ReportListItem[] };
+  | { state: "loading" }
+  | { state: "error" }
+  | { state: "ready"; reports: ReportListItem[]; drafts: DraftListItem[] };
 
-type StatusFilter = "all" | "sent" | "failed";
+type StatusFilter = "all" | "draft" | "sent" | "failed";
 
 /** Lowercase text with the number, every form field and the email (SPEC 4.3 search). */
-function searchText(r: ReportListItem): string {
+function searchText(r: Pick<ReportListItem, "formData" | "customerEmail">, number = ""): string {
   const fields = FORM_FIELDS.map((f) =>
     f.type === "date" ? `${r.formData[f.id]} ${formatDateUS(r.formData[f.id])}` : r.formData[f.id],
   );
-  return [String(r.formNumber), ...fields, r.customerEmail].join("\n").toLowerCase();
+  return [number, ...fields, r.customerEmail].join("\n").toLowerCase();
+}
+
+/** Discards a draft after confirming. */
+function DeleteDraftButton({ draft, onDeleted }: { draft: DraftListItem; onDeleted: () => void }) {
+  const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function remove() {
+    const name = draft.formData.customerName || "this customer";
+    if (!window.confirm(`Delete the draft for ${name}? This cannot be undone.`)) return;
+    setDeleting(true);
+    setFailed(false);
+    try {
+      const res = await apiFetch(`/api/drafts/${draft.id}`, { method: "DELETE" });
+      if (!res.ok && res.status !== 404) throw new Error(String(res.status));
+      onDeleted();
+    } catch {
+      setFailed(true);
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={remove}
+      disabled={deleting}
+      className="btn-secondary whitespace-nowrap"
+    >
+      {deleting ? "Deleting…" : failed ? "Delete failed — retry" : "Delete"}
+    </button>
+  );
 }
 
 export function Dashboard() {
@@ -33,9 +67,13 @@ export function Dashboard() {
   const fetchReports = useCallback(async () => {
     setLoad({ state: "loading" });
     try {
-      const res = await apiFetch("/api/reports");
-      if (!res.ok) throw new Error(String(res.status));
-      setLoad({ state: "ready", reports: await res.json() });
+      const [reportsRes, draftsRes] = await Promise.all([
+        apiFetch("/api/reports"),
+        apiFetch("/api/drafts"),
+      ]);
+      if (!reportsRes.ok) throw new Error(String(reportsRes.status));
+      if (!draftsRes.ok) throw new Error(String(draftsRes.status));
+      setLoad({ state: "ready", reports: await reportsRes.json(), drafts: await draftsRes.json() });
     } catch {
       setLoad({ state: "error" });
     }
@@ -53,25 +91,56 @@ export function Dashboard() {
         : l,
     );
 
+  const removeDraft = (id: string) =>
+    setLoad((l) =>
+      l.state === "ready" ? { ...l, drafts: l.drafts.filter((d) => d.id !== id) } : l,
+    );
+
   const indexed = useMemo(
     () =>
-      load.state === "ready" ? load.reports.map((r) => ({ report: r, text: searchText(r) })) : [],
+      load.state === "ready"
+        ? {
+            reports: load.reports.map((r) => ({
+              item: r,
+              text: searchText(r, String(r.formNumber)),
+            })),
+            drafts: load.drafts.map((d) => ({ item: d, text: searchText(d) })),
+          }
+        : { reports: [], drafts: [] },
     [load],
   );
 
-  const visible = useMemo(() => {
+  const { visible, visibleDrafts } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return indexed
-      .filter(({ report, text }) => {
-        const date = report.formData.inspectionDate;
-        if (q && !text.includes(q)) return false;
-        if (from && date < from) return false;
-        if (to && date > to) return false;
-        if (status !== "all" && report.emailStatus !== status) return false;
-        return true;
-      })
-      .map(({ report }) => report);
+    const matches = ({
+      item,
+      text,
+    }: {
+      item: { formData: { inspectionDate: string } };
+      text: string;
+    }) => {
+      const date = item.formData.inspectionDate;
+      if (q && !text.includes(q)) return false;
+      if (from && date < from) return false;
+      if (to && date > to) return false;
+      return true;
+    };
+    return {
+      visibleDrafts:
+        status === "all" || status === "draft"
+          ? indexed.drafts.filter(matches).map(({ item }) => item)
+          : [],
+      visible:
+        status === "draft"
+          ? []
+          : indexed.reports
+              .filter((r) => matches(r) && (status === "all" || r.item.emailStatus === status))
+              .map(({ item }) => item),
+    };
   }, [indexed, query, from, to, status]);
+
+  const total = load.state === "ready" ? load.reports.length + load.drafts.length : 0;
+  const shown = visible.length + visibleDrafts.length;
 
   return (
     <div className="space-y-5">
@@ -114,6 +183,7 @@ export function Dashboard() {
             className="input"
           >
             <option value="all">All</option>
+            <option value="draft">Draft</option>
             <option value="sent">Sent</option>
             <option value="failed">Failed</option>
           </select>
@@ -131,14 +201,14 @@ export function Dashboard() {
         </div>
       )}
 
-      {load.state === "ready" && load.reports.length === 0 && (
+      {load.state === "ready" && total === 0 && (
         <p className="card p-10 text-center text-slate-500">No reports in the last 90 days.</p>
       )}
 
-      {load.state === "ready" && load.reports.length > 0 && (
+      {load.state === "ready" && total > 0 && (
         <>
           <p className="text-sm text-slate-500" aria-live="polite">
-            {visible.length} of {load.reports.length} reports
+            {shown} of {total} reports
           </p>
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
@@ -166,6 +236,39 @@ export function Dashboard() {
                 </tr>
               </thead>
               <tbody>
+                {visibleDrafts.map((d) => (
+                  <tr
+                    key={d.id}
+                    className="border-t border-slate-100 transition-colors hover:bg-blue-50/40"
+                    data-draft={d.id}
+                  >
+                    <td className="px-4 py-3 text-slate-400">—</td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {d.formData.inspectionDate ? formatDateUS(d.formData.inspectionDate) : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">{d.formData.customerName}</td>
+                    <td className="px-4 py-3 text-slate-700">{d.formData.brandModel}</td>
+                    <td className="px-4 py-3 text-slate-700">{d.formData.serialNo}</td>
+                    <td
+                      className="max-w-56 truncate px-4 py-3 text-slate-700"
+                      title={d.customerEmail}
+                    >
+                      {d.customerEmail || "—"}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      <StatusBadge status="draft" />
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">—</td>
+                    <td className="px-4 py-3 text-slate-700">
+                      <div className="flex gap-2">
+                        <Link href={`/reports/new?draft=${d.id}`} className="btn-primary">
+                          Continue
+                        </Link>
+                        <DeleteDraftButton draft={d} onDeleted={() => removeDraft(d.id)} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
                 {visible.map((r) => (
                   <tr
                     key={r.id}
@@ -212,7 +315,7 @@ export function Dashboard() {
               </tbody>
             </table>
           </div>
-          {visible.length === 0 && (
+          {shown === 0 && (
             <p className="card p-6 text-center text-slate-500">No reports match the filters.</p>
           )}
         </>
