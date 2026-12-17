@@ -59,6 +59,21 @@ export const reports = pgTable(
   ],
 );
 
+/**
+ * A report saved to finish later (no signatures, no form number yet). Its id is the
+ * submissionId the report will use, so submitting the report deletes the draft.
+ */
+export const drafts = pgTable("drafts", {
+  id: uuid("id").primaryKey(),
+  formData: jsonb("form_data").$type<FormData>().notNull(), // validated with draftSchema
+  customerEmail: text("customer_email").notNull(),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Report = typeof reports.$inferSelect;
 export type NewReport = typeof reports.$inferInsert;

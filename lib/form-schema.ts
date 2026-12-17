@@ -144,6 +144,19 @@ export const submitReportSchema = z.object({
   customerSignature: signatureSchema,
 });
 
+/** A draft may be incomplete: any field can be empty, only the lengths are limited. */
+export const draftSchema = z.object({
+  formData: z.object(
+    Object.fromEntries(
+      FORM_FIELDS.map((f: FieldDef) => {
+        const max = f.max ?? 20; // dates and PSI values are short
+        return [f.id, z.string().max(max, `Maximum ${max} characters`)];
+      }),
+    ) as Record<FieldId, z.ZodString>,
+  ),
+  customerEmail: z.string().max(254, "Maximum 254 characters"),
+});
+
 /** True when the field has a pressure alert and the value is greater than its limit. */
 export function needsChange(field: FieldDef, value: string): boolean {
   if (!field.changeAlert) return false;

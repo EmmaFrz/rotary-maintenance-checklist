@@ -94,6 +94,7 @@ test("shows an error with Retry when the list cannot load", async ({ page }) => 
 
 test("shows the empty state", async ({ page }) => {
   await page.route("/api/reports", (route) => route.fulfill({ json: [] }));
+  await page.route("/api/drafts", (route) => route.fulfill({ json: [] }));
   await page.reload();
   await expect(page.getByText("No reports in the last 90 days.")).toBeVisible();
 });

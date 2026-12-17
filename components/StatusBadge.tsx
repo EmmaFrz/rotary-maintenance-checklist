@@ -1,12 +1,15 @@
 import type { ReportListItem } from "@/lib/report-types";
 
-const STYLES: Record<ReportListItem["emailStatus"], { label: string; className: string }> = {
+type Status = ReportListItem["emailStatus"] | "draft";
+
+const STYLES: Record<Status, { label: string; className: string }> = {
   sent: { label: "Sent", className: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
   failed: { label: "Failed", className: "bg-red-50 text-red-700 ring-red-600/20" },
   pending: { label: "Pending", className: "bg-slate-100 text-slate-600 ring-slate-500/20" },
+  draft: { label: "Draft", className: "bg-amber-50 text-amber-700 ring-amber-600/20" },
 };
 
-export function StatusBadge({ status }: { status: ReportListItem["emailStatus"] }) {
+export function StatusBadge({ status }: { status: Status }) {
   const { label, className } = STYLES[status];
   return (
     <span

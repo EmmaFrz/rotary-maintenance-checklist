@@ -14,6 +14,15 @@ export interface ReportListItem {
   createdAt: string;
 }
 
+/** A draft as returned by GET /api/drafts and GET /api/drafts/[id]. */
+export interface DraftListItem {
+  id: string;
+  formData: FormData;
+  customerEmail: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** GET /api/reports/[id] adds both signatures as PNG data URLs. */
 export interface ReportDetail extends ReportListItem {
   inspectorSignature: string;

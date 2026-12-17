@@ -1,8 +1,10 @@
 import { todayISO } from "@/lib/dates";
 import { FORM_FIELDS, type FormData } from "@/lib/form-schema";
+import type { DraftListItem } from "@/lib/report-types";
 
 // The report in progress lives on the device (SPEC 5.6, PROVISIONAL D5) so it survives an
-// expired session, a reload or a closed browser. It never reaches the Dashboard.
+// expired session, a reload or a closed browser. This device copy never reaches the
+// Dashboard; "Save draft" stores the report on the server (/api/drafts) to finish it later.
 export const DRAFT_KEY = "rotary-draft-v1";
 
 export type Step = 1 | 2 | 3;
@@ -27,6 +29,17 @@ export function newDraft(): Draft {
     inspectorSignature: null,
     customerSignature: null,
     submissionId: crypto.randomUUID(),
+  };
+}
+
+/** A draft saved on the server, opened again on the form step without signatures. */
+export function fromServerDraft(saved: DraftListItem): Draft {
+  const base = newDraft();
+  return {
+    ...base,
+    formData: { ...base.formData, ...saved.formData },
+    customerEmail: saved.customerEmail,
+    submissionId: saved.id,
   };
 }
 
